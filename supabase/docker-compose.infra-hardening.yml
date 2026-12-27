@@ -1,0 +1,12 @@
+# Overlay for /root/supabase/docker — documentation + yaml anchor only.
+# Do NOT add this file to COMPOSE_FILE and do NOT `compose up` the stack
+# (that would recreate Postgres). Logging is injected in-place by
+# scripts/vps-harden-infra.py into existing service blocks.
+#
+# Ports 80/443 stay public (Caddy). Everything else is rewritten to 127.0.0.1.
+
+x-logging: &vizium-logs
+  driver: json-file
+  options:
+    max-size: "50m"
+    max-file: "3"

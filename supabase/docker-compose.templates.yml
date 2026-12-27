@@ -1,0 +1,20 @@
+services:
+  auth:
+    depends_on:
+      templates-server:
+        condition: service_started
+    environment:
+      GOTRUE_MAILER_TEMPLATES_MAGIC_LINK: http://templates-server/otp.html
+      GOTRUE_MAILER_TEMPLATES_CONFIRMATION: http://templates-server/otp.html
+      GOTRUE_MAILER_TEMPLATES_RECOVERY: http://templates-server/otp.html
+      GOTRUE_MAILER_SUBJECTS_MAGIC_LINK: Код входа в Пространство ВИЗИУМ
+      GOTRUE_MAILER_SUBJECTS_CONFIRMATION: Код входа в Пространство ВИЗИУМ
+      GOTRUE_MAILER_SUBJECTS_RECOVERY: Код входа в Пространство ВИЗИУМ
+
+  templates-server:
+    image: caddy:2-alpine
+    container_name: supabase-mail-templates
+    restart: unless-stopped
+    command: ["caddy", "file-server", "-r", "/templates", "--listen", ":80"]
+    volumes:
+      - ./volumes/templates:/templates:ro

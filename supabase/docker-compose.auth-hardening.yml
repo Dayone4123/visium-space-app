@@ -1,0 +1,18 @@
+# Overlay for /root/supabase/docker. Recreate only auth (not db):
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml \
+#     -f docker-compose.auth-hardening.yml up -d --no-deps auth
+#
+# EMAIL_SENT режет раздачу OTP по адресу, а не по IP (ботнет с тысяч адресов).
+# JWT 15 минут: после бана «мёртвый час» сжимается; refresh с ротацией остаётся.
+services:
+  auth:
+    environment:
+      GOTRUE_RATE_LIMIT_HEADER: X-Forwarded-For
+      GOTRUE_RATE_LIMIT_EMAIL_SENT: 15/1h
+      GOTRUE_RATE_LIMIT_OTP: "5"
+      GOTRUE_RATE_LIMIT_VERIFY: "8"
+      GOTRUE_SMTP_MAX_FREQUENCY: 60s
+      GOTRUE_MAILER_OTP_EXP: "300"
+      GOTRUE_JWT_EXP: "900"
+      GOTRUE_SECURITY_REFRESH_TOKEN_ROTATION_ENABLED: "true"
+      GOTRUE_SECURITY_REFRESH_TOKEN_REUSE_INTERVAL: "10"

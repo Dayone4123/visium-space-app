@@ -1,0 +1,71 @@
+name: Remove ClamAV and harden file security
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "scripts/vps-remove-clamav.py"
+      - "scripts/vps-apply-clamav.py"
+      - "scripts/vps-harden-infra.py"
+      - "supabase/docker-compose.clamav.yml"
+      - "supabase/docker-compose.infra-hardening.yml"
+      - "supabase/migrations/20260907230000_file_scan_status.sql"
+      - "supabase/functions/file-hash-tip/index.ts"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Tear down ClamAV, apply scan_status SQL
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Make workspace writable
+        run: |
+          set -euo pipefail
+          ws="/opt/actions-runner/_work/${GITHUB_REPOSITORY#*/}"
+          if [ -d "$ws" ]; then
+            docker run --rm -v "$ws":/ws alpine:3.20 \
+              chown -R "$(id -u):$(id -g)" /ws
+          fi
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Stop ClamAV
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-remove-clamav.py
+      - name: Apply file scan SQL
+        run: |
+          set -euo pipefail
+          docker cp supabase/migrations/20260907230000_file_scan_status.sql supabase-db:/tmp/20260907230000_file_scan_status.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/20260907230000_file_scan_status.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -c "select column_name from information_schema.columns where table_name='files' and column_name in ('scan_status','scan_details');"
+      - name: Copy hash-tip function
+        run: |
+          set -euo pipefail
+          dest=/root/supabase/docker/volumes/functions/file-hash-tip
+          docker run --rm \
+            -v "$PWD/supabase/functions/file-hash-tip":/src:ro \
+            -v /root/supabase/docker/volumes/functions:/dest \
+            alpine:3.20 \
+            sh -c 'mkdir -p /dest/file-hash-tip && cp /src/index.ts /dest/file-hash-tip/index.ts'
+          docker ps --format '{{.Names}}' | grep -Ei 'function|edge' | while read -r name; do
+            docker restart "$name" || true
+          done
+          echo function_copied
+      - name: Harden compose files on disk
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-harden-infra.py
+      - name: Re-apply Caddy security headers
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-apply-kong-security.py

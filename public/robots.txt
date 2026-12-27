@@ -1,0 +1,8 @@
+User-agent: *
+Allow: /
+Disallow: /storage/
+Disallow: /auth/
+Disallow: /rest/
+Disallow: /functions/
+
+Sitemap: https://vizium-space.ru/sitemap.xml

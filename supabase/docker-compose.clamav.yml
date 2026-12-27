@@ -1,0 +1,5 @@
+# RETIRED. Do not start this stack.
+# Cisco blocked freshclam for RF IPs; clamd uses 1.5–2 GB and OOMs Postgres.
+# Teardown: python3 scripts/vps-remove-clamav.py
+
+services: {}

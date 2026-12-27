@@ -1,0 +1,37 @@
+name: Telegram pause audit
+
+# Fixed production audit. workflow_dispatch only.
+# No inputs, no user SQL, no deploy, no Telegram HTTP.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Telegram pause audit
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Reject unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          printf '%s\n' TELEGRAM_PAUSE_AUDIT_REF_REJECTED
+          exit 1
+
+      - name: Checkout
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Fixed Telegram pause audit
+        if: github.ref == 'refs/heads/main'
+        run: bash scripts/telegram-pause-audit.sh

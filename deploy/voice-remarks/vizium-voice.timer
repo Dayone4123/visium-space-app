@@ -1,0 +1,10 @@
+[Unit]
+Description=Check requested VIZIUM voice transcriptions
+
+[Timer]
+OnBootSec=30
+OnUnitInactiveSec=15
+Unit=vizium-voice.service
+
+[Install]
+WantedBy=timers.target

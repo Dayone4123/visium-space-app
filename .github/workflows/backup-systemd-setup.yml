@@ -1,0 +1,76 @@
+name: Setup VPS systemd backup
+
+# One-shot restore helper. No schedule. Does not restore GitHub nightly cron.
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: setup = write env + S3 list + install units (timer off); test-backup = one manual backup; enable-timer = nightly timer after PASS
+        required: true
+        default: setup
+        type: choice
+        options:
+          - setup
+          - audit-s3
+          - restore
+          - test-backup
+          - enable-timer
+          - verify-nightly
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  run:
+    name: Backup restore phase
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 180
+    env:
+      S3_ENDPOINT: ${{ secrets.S3_ENDPOINT }}
+      S3_BUCKET: ${{ secrets.S3_BUCKET }}
+      S3_ACCESS_KEY: ${{ secrets.S3_ACCESS_KEY }}
+      S3_SECRET_KEY: ${{ secrets.S3_SECRET_KEY }}
+      S3_PREFIX: ${{ secrets.S3_PREFIX }}
+      S3_REGION: ${{ secrets.S3_REGION }}
+    steps:
+      - name: Make workspace writable
+        run: |
+          set -euo pipefail
+          ws="/opt/actions-runner/_work/${GITHUB_REPOSITORY#*/}"
+          if [ -d "$ws" ]; then
+            docker run --rm -v "$ws":/ws alpine:3.20 \
+              chown -R "$(id -u):$(id -g)" /ws
+          fi
+
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Setup env, list S3, install units
+        if: ${{ github.event.inputs.phase == 'setup' }}
+        run: bash .github/scripts/gha-backup-setup-phase.sh
+
+      - name: Read-only S3 deletion audit
+        if: ${{ github.event.inputs.phase == 'audit-s3' }}
+        run: bash .github/scripts/gha-backup-audit-s3-phase.sh
+
+      - name: Restore lifecycle, undelete, units, one backup, timer
+        if: ${{ github.event.inputs.phase == 'restore' }}
+        run: bash .github/scripts/gha-backup-restore-full.sh
+
+      - name: One manual test backup
+        if: ${{ github.event.inputs.phase == 'test-backup' }}
+        run: bash .github/scripts/gha-backup-test-phase.sh
+
+      - name: Enable nightly timer
+        if: ${{ github.event.inputs.phase == 'enable-timer' }}
+        run: bash .github/scripts/gha-backup-enable-timer-phase.sh
+
+      - name: Read-only nightly timer verification
+        if: ${{ github.event.inputs.phase == 'verify-nightly' }}
+        run: bash .github/scripts/gha-backup-verify-nightly.sh

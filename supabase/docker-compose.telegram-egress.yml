@@ -1,0 +1,6 @@
+services:
+  functions:
+    extra_hosts:
+      # DNS A for api.telegram.org (149.154.166.110) is unreachable from the RF VPS;
+      # this DC answers HTTPS in ~150ms. Update if Telegram rotates the IP.
+      - "api.telegram.org:149.154.167.220"

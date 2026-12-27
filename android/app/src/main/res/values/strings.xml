@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">VIZIUM</string>
+    <string name="title_activity_main">VIZIUM</string>
+    <string name="package_name">ru.viziumspace.app</string>
+    <string name="custom_url_scheme">ru.viziumspace.app</string>
+</resources>

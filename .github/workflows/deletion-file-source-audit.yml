@@ -1,0 +1,41 @@
+name: Deletion file source audit
+
+# Read-only counts for one project file and two requests in the 2026-09-28 window.
+# workflow_dispatch only. No inputs, no writes, no deploy, no Telegram HTTP.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Deletion file source audit
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Reject unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          printf '%s\n' FILE_SOURCE_AUDIT_REF_REJECTED
+          exit 1
+
+      - name: Confirm production concurrency
+        if: github.ref == 'refs/heads/main'
+        run: printf '%s\n' PRODUCTION_CONCURRENCY_SERIALIZED_OK
+
+      - name: Checkout
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Classify deletion sources
+        if: github.ref == 'refs/heads/main'
+        run: bash .github/scripts/deletion-file-source-audit.sh

@@ -1,0 +1,25 @@
+# Recreate rest/realtime only, never db:
+#   docker compose ... -f docker-compose.runtime-hardening.yml up -d --no-deps rest realtime
+services:
+  rest:
+    environment:
+      PGRST_DB_POOL: "12"
+      PGRST_DB_POOL_TIMEOUT: "10"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"
+
+  realtime:
+    environment:
+      TENANT_MAX_CONCURRENT_USERS: "200"
+      TENANT_MAX_CHANNELS_PER_CLIENT: "20"
+      TENANT_MAX_JOINS_PER_SECOND: "25"
+      TENANT_MAX_EVENTS_PER_SECOND: "50"
+      MAX_CONNECTIONS: "4096"
+    logging:
+      driver: json-file
+      options:
+        max-size: "50m"
+        max-file: "3"

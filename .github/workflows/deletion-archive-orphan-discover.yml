@@ -1,0 +1,37 @@
+name: Deletion archive orphan discover
+
+# Read-only counts. workflow_dispatch only.
+# No inputs, no writes, no deploy, no Telegram HTTP.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  discover:
+    name: Deletion archive orphan discover
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Reject unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          printf '%s\n' ORPHAN_DISCOVER_REF_REJECTED
+          exit 1
+
+      - name: Checkout
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Count unlinked archive prefixes
+        if: github.ref == 'refs/heads/main'
+        run: bash scripts/deletion-archive-orphan-discover.sh

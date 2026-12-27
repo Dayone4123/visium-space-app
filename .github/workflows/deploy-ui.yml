@@ -1,0 +1,491 @@
+# Bump: OTP captcha and login fixes, VPS backup, GitFlic mirror.
+name: Deploy UI to VPS
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "App.tsx"
+      - "components/**"
+      - "services/**"
+      - "supabase/**"
+      - "public/**"
+      - "scripts/**"
+      - "package.json"
+      - "package-lock.json"
+      - "tsconfig.json"
+      - "vite.config.ts"
+      - "index.html"
+      - "deploy/**"
+      - ".github/workflows/deploy-ui.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    name: Build and safely publish to VPS
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Telegram outbound preflight
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-telegram-outbound-gate.py
+
+      - name: Offline self-test Telegram webhook registrar
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-telegram-outbound-gate.py --self-test
+          python3 scripts/vps-register-telegram-webhook.py --self-test
+
+      - name: Build frontend
+        run: |
+          set -euo pipefail
+          echo P9_BUILD_START
+          rm -f legal-registry.sql || true
+          VITE_SUPABASE_ANON_KEY="$(python3 scripts/vps-frontend-anon-key.py)"
+          test -n "${VITE_SUPABASE_ANON_KEY}"
+          export VITE_SUPABASE_ANON_KEY
+          export VITE_SUPABASE_URL=https://api.vizium-space.ru
+          echo P9_ANON_KEY_OK
+          set +e
+          docker run --rm \
+            --env VITE_SUPABASE_ANON_KEY --env VITE_SUPABASE_URL \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            bash -lc 'set -euo pipefail
+              echo P9_STEP_fingerprint
+              node scripts/legal-fingerprint.mjs --check
+              echo P9_STEP_thumb
+              node scripts/thumb-selftest.mjs
+              echo P9_STEP_legal_sql
+              node scripts/legal-fingerprint.mjs --sql /src/legal-registry.sql
+              echo P9_STEP_p6
+              node scripts/program6-edge-static-selftest.mjs
+              echo TELEGRAM_STEP_minimized_payload
+              node scripts/telegram-minimized-payload-selftest.mjs
+              node scripts/telegram-outbound-pause-selftest.mjs
+              node scripts/max-notifications-selftest.mjs
+              node scripts/public-site-analytics-selftest.mjs
+              node scripts/file-content-validation-selftest.mjs
+              node scripts/client-release-compat-selftest.mjs
+              node scripts/content-versions-selftest.mjs
+              echo P9_STEP_p7
+              node scripts/program7-static-selftest.mjs
+              echo P9_STEP_p8
+              node scripts/program8-static-selftest.mjs
+              echo P8_STEP_avatar_private
+              node scripts/avatar-bucket-migration-selftest.mjs
+              echo P8_STEP_mail_install
+              node scripts/mail-template-install-selftest.mjs
+              echo P9_STEP_p9
+              node scripts/program9-web-static-selftest.mjs
+              echo P10_STEP_static
+              node scripts/program10-static-selftest.mjs
+              echo P11_STEP_static
+              node scripts/program11-static-selftest.mjs
+              echo P12_STEP_seo
+              node scripts/program12-seo-selftest.mjs
+              echo P9_STEP_npm_ci
+              npm ci
+              echo P9_STEP_auth_persistence
+              node scripts/auth-persistence-selftest.mjs
+              echo P9_STEP_audit
+              npm audit --audit-level=high --registry=https://registry.npmjs.org
+              echo P9_STEP_build
+              npm run build
+              test -f dist/index.html
+              test ! -e dist/assets/*.map
+              echo P9_BUILD_OK'
+          build_rc=$?
+          docker run --rm -v "$PWD":/src alpine:3.20 \
+            chown -R "$(id -u):$(id -g)" /src
+          echo P9_CHOWN_DONE
+          exit "$build_rc"
+
+      - name: Read-only production readiness
+        run: |
+          set -euo pipefail
+          disk_pct="$(df -P / | awk 'NR==2{gsub("%","",$5); print $5}')"
+          inode_pct="$(df -Pi / | awk 'NR==2{gsub("%","",$5); print $5}')"
+          echo "root_disk_pct=${disk_pct}"
+          echo "root_inode_pct=${inode_pct}"
+          test "${disk_pct}" -lt 85
+          test "${inode_pct}" -lt 85
+          latest="$(find /var/backups/vizium -maxdepth 1 -type f -name 'backup-*.sql.enc' -printf '%T@\n' 2>/dev/null | sort -n | tail -n1 || true)"
+          test -n "$latest"
+          age="$(awk -v now="$(date +%s)" -v t="$latest" 'BEGIN{printf "%d", now-t}')"
+          echo "backup_age_seconds=${age}"
+          test "$age" -le 129600
+          docker exec supabase-db pg_isready -U supabase_admin
+          for pattern in '(^|-)db($|-)' '(^|-)auth($|-)' '(^|-)storage($|-)' 'edge-functions|^functions$|supabase-functions'; do
+            name="$(docker ps --format '{{.Names}}' | grep -Ei "$pattern" | head -n1)"
+            test -n "$name"
+            echo "container_up=${name}"
+            test "$(docker inspect -f '{{.State.Running}}' "$name")" = "true"
+          done
+          echo READINESS_OK
+
+      - name: Apply SQL migrations
+        run: |
+          set -euo pipefail
+          deploy_sql_log=/var/tmp/vizium-deploy-sql.log
+          : > "$deploy_sql_log"
+          exec > >(tee -a "$deploy_sql_log") 2>&1
+          last_apply=none
+          trap 'printf "%s\n" "$last_apply" > /var/tmp/vizium-deploy-last-apply; echo "### Deploy B stopped" >> "$GITHUB_STEP_SUMMARY"; echo "Stop check: apply SQL ($last_apply). The avatars bucket was not switched back to public." >> "$GITHUB_STEP_SUMMARY"' ERR
+          preflight_marker=/var/lib/vizium/content-versions-preflight-ready
+          test -f "$preflight_marker"
+          find "$preflight_marker" -mmin -120 -print -quit | grep -q .
+          grep -qx 'protocol=1' "$preflight_marker"
+          grep -q '^backup=' "$preflight_marker"
+          release_state_tmp="$(mktemp)"
+          printf '%s\n' '{"minimumProtocol":2,"writeMode":"DRAIN","message":"Сервис обновляется. Несохранённый текст сохранён; обновите страницу через минуту."}' > "$release_state_tmp"
+          install -m 0644 "$release_state_tmp" /var/www/vizium-space/release-state.json
+          rm -f "$release_state_tmp"
+          sleep 20
+          for f in \
+            supabase/migrations/20260905140000_admin_moderator_stealth.sql \
+            supabase/migrations/20260905180000_deletion_registry_archive.sql \
+            supabase/migrations/20260905190000_knowledge_helpful.sql \
+            supabase/migrations/20260907230000_file_scan_status.sql \
+            supabase/migrations/20260908010000_session_guard_and_runtime_lock.sql \
+            supabase/migrations/20260908020000_otp_captcha.sql \
+            supabase/migrations/20260909050000_legal_documents_registry.sql \
+            supabase/migrations/20260909060000_chat_moderation_edit_window.sql \
+            supabase/migrations/20260910101000_file_scan_pending_default.sql \
+            supabase/migrations/20260910102000_project_tab_permissions.sql \
+            supabase/migrations/20260910103000_telegram_link_tokens.sql \
+            supabase/migrations/20260910104000_guest_support_sessions.sql \
+            supabase/migrations/20260910110000_fix_session_active_auth_access.sql \
+            supabase/migrations/20260910111000_remove_legacy_profile_policies.sql \
+            supabase/migrations/20260911120000_separate_legal_consents.sql \
+            supabase/migrations/20260911160000_deletion_history_metadata.sql \
+            supabase/migrations/20260913120000_mark_own_support_admin_read.sql \
+            supabase/migrations/20260914120000_telegram_moderation_minimize_pd.sql \
+            supabase/migrations/20260914180000_invite_token_hash.sql \
+            supabase/migrations/20260914200000_invite_token_hash_cleanup.sql \
+            supabase/migrations/20260915120000_telegram_dispatch_log.sql \
+            supabase/migrations/20260915180000_file_notify_dispatch.sql \
+            supabase/migrations/20260916180000_questionnaire_stage_notify.sql \
+            supabase/migrations/20260917120000_project_assignment_notify.sql \
+            supabase/migrations/20260917140000_registration_notify.sql \
+            supabase/migrations/20260917180000_file_thumbnails.sql \
+            supabase/migrations/20260918120000_deletion_request_notify.sql \
+            supabase/migrations/20260918140000_account_deletion_notify.sql \
+            supabase/migrations/20260918160000_studio_create_invite_notify.sql \
+            supabase/migrations/20260918180000_studio_deletion_notify.sql \
+            supabase/migrations/20260919120000_chat_moderation_notify.sql \
+            supabase/migrations/20260919140000_final_generic_cleanup.sql \
+            supabase/migrations/20260920120000_program4_db_hardening.sql \
+            supabase/migrations/20260920140000_program5_authorization.sql \
+            supabase/migrations/20260921120000_program7_abuse_budgets.sql \
+            supabase/migrations/20260921160000_program8_storage_hardening.sql \
+            supabase/migrations/20260922120000_program10_ops_retention.sql \
+            supabase/migrations/20260925120000_avatars_private.sql \
+            supabase/migrations/20260925143000_project_deletion_jobs.sql \
+            supabase/migrations/20260925180000_project_deletion_archive_guard.sql \
+            supabase/migrations/20260926190000_keep_linked_deletion_requests.sql \
+            supabase/migrations/20260927120000_telegram_outbound_pause.sql \
+            supabase/migrations/20260928120000_project_cover_metadata_rejection.sql \
+            supabase/migrations/20260929120000_drawing_rooms.sql \
+            supabase/migrations/20261001170000_app_notifications.sql \
+            supabase/migrations/20261002160000_max_notifications.sql \
+            supabase/migrations/20261003120000_live_workspace_and_notification_controls.sql \
+            supabase/migrations/20261003150000_beta_notice_preference.sql \
+            supabase/migrations/20261003180000_max_notification_filters.sql \
+            supabase/migrations/20261003200000_workspace_analytics.sql \
+            supabase/migrations/20261003220000_require_designer_project_create.sql \
+            supabase/migrations/20261003230000_public_site_analytics.sql \
+            supabase/migrations/20261006100000_file_content_validation.sql \
+            supabase/migrations/20261006110000_file_approval_ledger.sql \
+            supabase/migrations/20261006120000_project_rls_command_split.sql \
+            supabase/migrations/20261007100000_unified_storage_validation.sql \
+            supabase/migrations/20261007110000_admin_mfa_enforcement.sql \
+            supabase/migrations/20261007120000_deletion_tombstone_replay.sql \
+            supabase/migrations/20261008115000_client_release_write_gate.sql \
+            supabase/migrations/20261008120000_content_versions_remarks_actions.sql \
+            supabase/migrations/20261008121000_notification_deep_links.sql
+          do
+            base="$(basename "$f")"
+            last_apply="$base"
+            echo "apply $base"
+            docker cp "$f" "supabase-db:/tmp/$base"
+            docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f "/tmp/$base"
+            if [[ "$base" == "20261008115000_client_release_write_gate.sql" ]]; then
+              docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "SELECT public.set_app_release_control(2, 'DRAIN', '$GITHUB_SHA', 'Сервис обновляется. Обновите страницу через минуту.');"
+              echo CLIENT_PROTOCOL_2_DRAINING
+            fi
+          done
+          # The content migrations create new writable tables after the first gate
+          # pass. Reapply the idempotent gate migration so those tables receive the
+          # same trigger before any client write is resumed.
+          docker cp supabase/migrations/20261008115000_client_release_write_gate.sql supabase-db:/tmp/20261008115000_client_release_write_gate-refresh.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/20261008115000_client_release_write_gate-refresh.sql
+          echo CLIENT_PROTOCOL_GUARDS_REFRESHED
+          echo STOP_CHECK=project_deletion_deploy_selftest
+          last_apply=project_deletion_deploy_selftest
+          docker cp scripts/project-deletion-deploy-selftest.sql supabase-db:/tmp/project-deletion-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/project-deletion-deploy-selftest.sql
+          echo PROJECT_DELETION_DEPLOY_SELFTEST_OK
+          docker cp scripts/wave3b-notify-trigger-selftest.sql supabase-db:/tmp/wave3b-notify-trigger-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave3b-notify-trigger-selftest.sql
+          docker cp scripts/wave4a1-assignment-trigger-selftest.sql supabase-db:/tmp/wave4a1-assignment-trigger-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4a1-assignment-trigger-selftest.sql
+          docker cp scripts/wave4a2-registration-notify-selftest.sql supabase-db:/tmp/wave4a2-registration-notify-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4a2-registration-notify-selftest.sql
+          docker cp scripts/wave4b1-deletion-request-notify-selftest.sql supabase-db:/tmp/wave4b1-deletion-request-notify-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4b1-deletion-request-notify-selftest.sql
+          docker cp scripts/wave4b2-account-deletion-selftest.sql supabase-db:/tmp/wave4b2-account-deletion-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4b2-account-deletion-selftest.sql
+          docker cp scripts/wave4c1-studio-notify-selftest.sql supabase-db:/tmp/wave4c1-studio-notify-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4c1-studio-notify-selftest.sql
+          docker cp scripts/wave4c2-studio-deletion-selftest.sql supabase-db:/tmp/wave4c2-studio-deletion-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4c2-studio-deletion-selftest.sql
+          docker cp scripts/wave4d-moderation-notify-selftest.sql supabase-db:/tmp/wave4d-moderation-notify-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave4d-moderation-notify-selftest.sql
+          docker cp scripts/wave-final-generic-cleanup-selftest.sql supabase-db:/tmp/wave-final-generic-cleanup-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/wave-final-generic-cleanup-selftest.sql
+          python3 scripts/wave-final-generic-cleanup-static.py
+          echo SQL_STEP_P4
+          docker cp scripts/program4-db-hardening-selftest.sql supabase-db:/tmp/program4-db-hardening-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/program4-db-hardening-selftest.sql
+          docker cp scripts/program5-authorization-selftest.sql supabase-db:/tmp/program5-authorization-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/program5-authorization-selftest.sql
+          docker cp scripts/program7-auth-abuse-selftest.sql supabase-db:/tmp/program7-auth-abuse-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/program7-auth-abuse-selftest.sql
+          echo STOP_CHECK=program8_storage_selftest
+          last_apply=program8_storage_selftest
+          docker cp scripts/program8-storage-selftest.sql supabase-db:/tmp/program8-storage-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/program8-storage-selftest.sql
+          echo PROGRAM8_STORAGE_SELFTEST_OK
+          docker cp scripts/program10-ops-retention-selftest.sql supabase-db:/tmp/program10-ops-retention-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/program10-ops-retention-selftest.sql
+          docker cp scripts/deletion-tombstone-replay-selftest.sql supabase-db:/tmp/deletion-tombstone-replay-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/deletion-tombstone-replay-selftest.sql
+          docker cp scripts/max-notifications-deploy-selftest.sql supabase-db:/tmp/max-notifications-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/max-notifications-deploy-selftest.sql
+          docker cp scripts/public-site-analytics-deploy-selftest.sql supabase-db:/tmp/public-site-analytics-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/public-site-analytics-deploy-selftest.sql
+          docker cp scripts/file-content-validation-deploy-selftest.sql supabase-db:/tmp/file-content-validation-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/file-content-validation-deploy-selftest.sql
+          docker cp scripts/unified-storage-validation-deploy-selftest.sql supabase-db:/tmp/unified-storage-validation-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/unified-storage-validation-deploy-selftest.sql
+          docker cp scripts/client-release-gate-deploy-selftest.sql supabase-db:/tmp/client-release-gate-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/client-release-gate-deploy-selftest.sql
+          docker cp scripts/content-versions-deploy-selftest.sql supabase-db:/tmp/content-versions-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/content-versions-deploy-selftest.sql
+          docker cp scripts/workspace-analytics-deploy-selftest.sql supabase-db:/tmp/workspace-analytics-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/workspace-analytics-deploy-selftest.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -c "SELECT to_regclass('public.knowledge_helpful') AS knowledge_helpful;"
+          test "$(docker exec supabase-db psql -U supabase_admin -d postgres -Atc "SELECT count(*) FROM pg_policies WHERE schemaname = 'storage' AND tablename = 'objects' AND policyname IN ('anon_guest_chat_insert', 'anon_guest_chat_select')")" = "0"
+          test "$(docker exec supabase-db psql -U supabase_admin -d postgres -Atc "SELECT to_regclass('public.guest_support_sessions') IS NOT NULL")" = "t"
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "SET ROLE anon; SELECT count(*) FROM public.legal_documents;"
+          probe_uid="$(docker exec supabase-db psql -U supabase_admin -d postgres -Atc "SELECT user_id FROM auth.sessions ORDER BY created_at DESC LIMIT 1")"
+          if [[ "$probe_uid" =~ ^[0-9a-f-]{36}$ ]]; then
+            probe_count="$(docker exec supabase-db psql -qAt -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "SET request.jwt.claim.sub = '$probe_uid'; SET ROLE authenticated; SELECT count(*) FROM public.profiles WHERE id = auth.uid();")"
+            test "$probe_count" = "1"
+            account_active="$(docker exec supabase-db psql -qAt -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "SELECT (p.id IS NOT NULL AND p.blocked_at IS NULL AND u.banned_until IS NULL)::text FROM auth.users u LEFT JOIN public.profiles p ON p.id = u.id WHERE u.id = '$probe_uid'::uuid;")"
+            test "$account_active" = "true"
+            echo RECENT_ACCOUNT_ACTIVE
+            echo AUTHENTICATED_PROFILE_PROBE_OK
+          fi
+          auth_container="$(docker ps --format '{{.Names}}' | grep -Ei '(^|-)auth($|-)' | head -n1)"
+          rest_container="$(docker ps --format '{{.Names}}' | grep -Ei '(^|-)(rest|postgrest)($|-)' | head -n1)"
+          test -n "$auth_container" && test -n "$rest_container"
+          auth_jwt="$(docker inspect "$auth_container" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^GOTRUE_JWT_SECRET=//p' | head -n1)"
+          rest_jwt="$(docker inspect "$rest_container" --format '{{range .Config.Env}}{{println .}}{{end}}' | sed -n 's/^PGRST_JWT_SECRET=//p' | head -n1)"
+          test -n "$auth_jwt" && test -n "$rest_jwt"
+          test "$auth_jwt" = "$rest_jwt"
+          echo JWT_SECRETS_MATCH
+          python3 scripts/vps-diagnose-auth-routing.py
+
+
+      - name: Anonymous avatar canary
+        run: |
+          set -euo pipefail
+          if ! docker run --rm --network host \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/avatar-public-canary.mjs; then
+            echo "### Deploy B stopped" >> "$GITHUB_STEP_SUMMARY"
+            echo "Stop check: anonymous avatar canary. The avatars bucket was not switched back to public." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          echo AVATAR_PUBLIC_CANARY_OK
+
+      - name: Register active legal document versions
+        run: |
+          set -euo pipefail
+          test -f legal-registry.sql
+          docker cp legal-registry.sql supabase-db:/tmp/legal-registry.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/legal-registry.sql
+          docker cp supabase/migrations/20260910100000_consent_document_fingerprint_backfill.sql supabase-db:/tmp/consent-document-fingerprint-backfill.sql
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f /tmp/consent-document-fingerprint-backfill.sql
+          rm -f legal-registry.sql
+
+      - name: Sync edge functions (CORS allow-list + shared)
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/supabase/functions":/src:ro \
+            -v /root/supabase/docker/volumes/functions:/dest \
+            alpine:3.20 \
+            sh -c '
+              set -euo pipefail
+              mkdir -p /dest/_shared
+              cp -a /src/_shared/. /dest/_shared/
+              for name in otp-captcha file-hash-tip validate-storage-object file-approval-certificate generate-legal-docs consent-certificate guest-support telegram-link max-link approve-file-deletion invite-client telegram-webhook telegram-bot max-webhook notify-chat-message notify-support-message notify-files-uploaded notify-file-comment notify-file-decision notify-file-review notify-file-remark notify-questionnaire-ready notify-questionnaire-file notify-questionnaire-done notify-project-stage notify-project-assigned notify-registration notify-deletion-request-filed notify-deletion-request-resolved terminate-own-account notify-studio-created notify-studio-invite-sent notify-studio-invite-accepted notify-studio-deletion-requested notify-studio-deletion-cancelled notify-studio-deleted notify-chat-moderation execute-project-deletion; do
+                mkdir -p "/dest/$name"
+                cp -a "/src/$name/." "/dest/$name/"
+              done
+              rm -rf /dest/backup-to-gdrive
+              echo SYNCED_FUNCTIONS:
+              ls -la /dest/_shared
+              for name in otp-captcha file-hash-tip validate-storage-object file-approval-certificate generate-legal-docs consent-certificate guest-support telegram-link max-link approve-file-deletion invite-client telegram-webhook telegram-bot max-webhook notify-chat-message notify-support-message notify-files-uploaded notify-file-comment notify-file-decision notify-file-review notify-file-remark notify-questionnaire-ready notify-questionnaire-file notify-questionnaire-done notify-project-stage notify-project-assigned notify-registration notify-deletion-request-filed notify-deletion-request-resolved terminate-own-account notify-studio-created notify-studio-invite-sent notify-studio-invite-accepted notify-studio-deletion-requested notify-studio-deletion-cancelled notify-studio-deleted notify-chat-moderation execute-project-deletion; do
+                test -f "/dest/$name/index.ts" && echo "ok $name"
+              done
+              test -f /dest/_shared/cors.ts && echo ok_shared_cors
+            '
+      - name: Apply Edge Functions runtime configuration
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-apply-functions-gotrue.py
+
+      - name: Register MAX webhook when configured
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-register-max-webhook.py
+
+      - name: Telegram outbound postcheck
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-telegram-outbound-gate.py
+
+      - name: Project deletion Edge negative probes
+        run: |
+          set -euo pipefail
+          sleep 8
+          jobs_before="$(docker exec supabase-db psql -U supabase_admin -d postgres -Atc "SELECT count(*) FROM public.project_deletion_jobs")"
+          VIZIUM_ANON_KEY="$(python3 scripts/vps-frontend-anon-key.py)"
+          export VIZIUM_ANON_KEY
+          docker run --rm --network host \
+            --env VIZIUM_ANON_KEY \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/project-deletion-edge-probes.mjs
+          jobs_after="$(docker exec supabase-db psql -U supabase_admin -d postgres -Atc "SELECT count(*) FROM public.project_deletion_jobs")"
+          test "$jobs_before" = "$jobs_after"
+          echo PROJECT_DELETION_PROBES_NO_NEW_JOB
+
+      - name: Program 6 Edge negative probes
+        run: |
+          set -euo pipefail
+          sleep 8
+          VIZIUM_ANON_KEY="$(python3 scripts/vps-frontend-anon-key.py)"
+          export VIZIUM_ANON_KEY
+          docker run --rm --network host \
+            --env VIZIUM_ANON_KEY \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/program6-edge-negative-probes.mjs
+
+      - name: Stop ClamAV
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-remove-clamav.py
+
+      - name: Harden compose + Caddy headers
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-harden-infra.py
+          python3 scripts/vps-apply-envoy-cors.py
+          python3 scripts/vps-apply-envoy-auth-abuse.py
+          python3 scripts/vps-apply-caddy-public.py
+          python3 scripts/vps-apply-kong-security.py
+
+      - name: Program 7 abuse probes
+        run: |
+          set -euo pipefail
+          VIZIUM_ANON_KEY="$(python3 scripts/vps-frontend-anon-key.py)"
+          export VIZIUM_ANON_KEY
+          docker run --rm --network host \
+            --env VIZIUM_ANON_KEY \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/program7-rate-limit-probes.mjs
+          docker run --rm --network host \
+            --env VIZIUM_ANON_KEY \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/program8-storage-probes.mjs
+
+      - name: Publish UI after backend is ready
+        run: |
+          set -euo pipefail
+          release_root=/var/www/vizium-space/.releases
+          release_dir="$release_root/$GITHUB_SHA"
+          mkdir -p "$release_dir"
+          docker run --rm \
+            -v "$PWD/dist":/src \
+            -v "$release_dir":/dest \
+            alpine:3.20 \
+            sh -c 'cp -a /src/. /dest/'
+          test -f "$release_dir/index.html"
+          grep -oE 'assets/[^" ]+\.(js|css)' "$release_dir/index.html" | while read -r asset; do
+            test -f "$release_dir/$asset"
+          done
+          echo "release=$GITHUB_SHA" > "$release_dir/release.txt"
+          docker run --rm \
+            -v "$release_dir":/src:ro \
+            -v /var/www/vizium-space:/dest \
+            alpine:3.20 \
+            sh -c 'mkdir -p /dest/assets && cp -a /src/assets/. /dest/assets/ && find /src -mindepth 1 -maxdepth 1 ! -name assets ! -name index.html ! -name release.txt ! -name release-state.json -exec cp -a {} /dest/ \; && cp -a /src/index.html /dest/index.html'
+          echo LIVE_BUNDLES:
+          grep -oE 'index-[^"]+\.(js|css)' /var/www/vizium-space/index.html
+          test -f /var/www/vizium-space/brief-styles/scandi.jpg && echo brief-styles_ok
+          echo "Rollback: republish a previous UI directory from $release_root and copy index.html last. Keep TELEGRAM_OUTBOUND paused."
+
+      - name: Program 9 browser security probes
+        run: |
+          set -euo pipefail
+          docker run --rm --network host \
+            -v "$PWD":/src \
+            -w /src \
+            node:20-bookworm \
+            node scripts/program9-header-probes.mjs
+      - name: Resume writes after UI verification
+        run: |
+          set -euo pipefail
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "SELECT public.set_app_release_control(2, 'OPEN', '$GITHUB_SHA', 'Открыта устаревшая версия. Обновите страницу.');"
+          release_state_tmp="$(mktemp)"
+          printf '%s\n' '{"minimumProtocol":2,"writeMode":"OPEN","message":"Открыта устаревшая версия. Обновите страницу."}' > "$release_state_tmp"
+          install -m 0644 "$release_state_tmp" /var/www/vizium-space/release-state.json
+          rm -f "$release_state_tmp"
+          rm -f /var/lib/vizium/content-versions-preflight-ready
+          echo CLIENT_PROTOCOL_2_OPEN
+
+      - name: Remove generated workspace files
+        if: always()
+        run: |
+          set -u
+          rm -f function_logs.txt legal-registry.sql || true
+          rm -rf dist node_modules || true
+          echo workspace_cleanup_done

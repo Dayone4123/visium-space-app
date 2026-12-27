@@ -1,0 +1,2918 @@
+{
+  "date": "2026-09-09",
+  "basis": "27898e7",
+  "scope": "First-party source, migrations, operational scripts; excludes src, tmp, dependencies, secrets and binaries",
+  "entries": [
+    {
+      "file": "components/admin/LegalConsentTable.tsx",
+      "lines": 159,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../../services/legalConfig"
+      ],
+      "exports": [
+        "LegalConsentTable"
+      ],
+      "tables": [
+        "consent_logs"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/AppHeader.tsx",
+      "lines": 348,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "../types",
+        "../constants",
+        "../data/knowledgeNav",
+        "./Avatar",
+        "./Logo",
+        "./ui/HoverMenu"
+      ],
+      "exports": [
+        "AppHeader"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ApprovalModal.tsx",
+      "lines": 58,
+      "imports": [
+        "react",
+        "./Modal",
+        "lucide-react"
+      ],
+      "exports": [
+        "ApprovalModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Auth.tsx",
+      "lines": 1113,
+      "imports": [
+        "react",
+        "react-dom",
+        "../services/supabase",
+        "../services/authService",
+        "../services/telegramNotify",
+        "./Logo",
+        "./DocumentationCenter",
+        "./ServiceFeatures",
+        "./Modal",
+        "../types",
+        "lucide-react",
+        "react-hot-toast",
+        "./ui/SiteFooter",
+        "./legal/TermsPage",
+        "../services/legalConfig",
+        "../services/legalFingerprint",
+        "./legal/PrivacyPage",
+        "../services/otpGuard",
+        "../services/otpCaptcha",
+        "../services/safeRole"
+      ],
+      "exports": [
+        "Auth"
+      ],
+      "tables": [
+        "profiles",
+        "projects",
+        "support_messages"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Avatar.tsx",
+      "lines": 47,
+      "imports": [
+        "react"
+      ],
+      "exports": [
+        "Avatar"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/AestheticsBlocks.tsx",
+      "lines": 88,
+      "imports": [
+        "react",
+        "./MetalChip",
+        "./ColorCombinationCard",
+        "./StyleCardGrid",
+        "../../data/briefAesthetics"
+      ],
+      "exports": [
+        "MetalChipGrid",
+        "MoodboardGrid"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/BriefAestheticsPreview.tsx",
+      "lines": 24,
+      "imports": [
+        "react",
+        "../QuestionnaireWizard",
+        "../../data/defaultQuestionnaire"
+      ],
+      "exports": [
+        "BriefAestheticsPreview"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/briefIcons.tsx",
+      "lines": 138,
+      "imports": [
+        "react",
+        "lucide-react",
+        "lucide-react"
+      ],
+      "exports": [
+        "BriefStepIcon",
+        "BriefRoomIcon"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/briefPdfVisuals.ts",
+      "lines": 219,
+      "imports": [
+        "jspdf",
+        "../../data/briefAesthetics"
+      ],
+      "exports": [
+        "hexToRgb",
+        "rasterToJpegDataUrl",
+        "PdfStyleImage",
+        "collectStyleImagesForPdf",
+        "drawPdfImageGrid",
+        "drawPdfColorChoices"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/ColorCombinationCard.tsx",
+      "lines": 92,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "MoodRating",
+        "ColorCombinationCard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/MetalChip.tsx",
+      "lines": 58,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "MetalChip"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/brief/StyleCardGrid.tsx",
+      "lines": 245,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../../data/briefAesthetics"
+      ],
+      "exports": [
+        "StyleCardGrid"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Chat.tsx",
+      "lines": 788,
+      "imports": [
+        "react",
+        "../types",
+        "lucide-react",
+        "../services/dataService",
+        "../services/chatModeration",
+        "../services/voiceMessage",
+        "./VoiceMessagePlayer",
+        "./Avatar",
+        "react-hot-toast",
+        "../services/uploadMime",
+        "./useSignedUrl"
+      ],
+      "exports": [
+        "Chat"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ContractPrivacyNotice.tsx",
+      "lines": 43,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "ContractPrivacyNotice"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/CreateProjectModal.tsx",
+      "lines": 328,
+      "imports": [
+        "react",
+        "./Modal",
+        "../types",
+        "../services/dataService",
+        "../services/telegramNotify",
+        "lucide-react",
+        "react-hot-toast"
+      ],
+      "exports": [
+        "CreateProjectModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/dashboards/AdminDashboard.tsx",
+      "lines": 865,
+      "imports": [
+        "react",
+        "../../types",
+        "../../services/dataService",
+        "../../services/telegramNotify",
+        "../DesignerBetaNotice",
+        "../HScrollTabs",
+        "../DeletionArchivePanel",
+        "./ProjectWorkspace",
+        "../ProjectCard",
+        "../Chat",
+        "../Avatar",
+        "../admin/LegalConsentTable",
+        "../CreateProjectModal",
+        "../../services/supabase",
+        "lucide-react",
+        "react-router-dom",
+        "react-hot-toast",
+        "../../constants"
+      ],
+      "exports": [
+        "AdminDashboard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/dashboards/ClientDashboard.tsx",
+      "lines": 105,
+      "imports": [
+        "react",
+        "../../types",
+        "../../services/dataService",
+        "./ProjectWorkspace",
+        "../ProjectCard",
+        "lucide-react",
+        "react-router-dom"
+      ],
+      "exports": [
+        "ClientDashboard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/dashboards/DesignerDashboard.tsx",
+      "lines": 778,
+      "imports": [
+        "react",
+        "../../types",
+        "../../services/dataService",
+        "../../services/telegramNotify",
+        "../../services/voiceMessage",
+        "../../services/supabase",
+        "./ProjectWorkspace",
+        "../CreateProjectModal",
+        "../ProjectCard",
+        "../Chat",
+        "../Avatar",
+        "../DesignerBetaNotice",
+        "../HScrollTabs",
+        "../DeletionRequestModal",
+        "../employees/EmployeesPanel",
+        "lucide-react",
+        "react-router-dom",
+        "react-hot-toast"
+      ],
+      "exports": [
+        "DesignerDashboard"
+      ],
+      "tables": [
+        "projects"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/dashboards/ProjectWorkspace.tsx",
+      "lines": 833,
+      "imports": [
+        "react",
+        "../../types",
+        "../Sidebar",
+        "../Chat",
+        "../FileCard",
+        "../FileUploader",
+        "../ImageLightbox",
+        "../VisualizationBoard",
+        "../VisualizationViewer",
+        "../ApprovalModal",
+        "../EditProjectModal",
+        "../Modal",
+        "../QuestionnaireTab",
+        "../../constants",
+        "../../services/dataService",
+        "../../services/fileDeletionService",
+        "../../services/orgPermissions",
+        "../DeletionApprovalQueue",
+        "../ProjectActivityLog",
+        "../../services/activityLogService",
+        "../../services/telegramNotify",
+        "lucide-react",
+        "../ProjectOverview",
+        "../ContractPrivacyNotice",
+        "../UploadProgressWidget",
+        "react-router-dom",
+        "react-hot-toast",
+        "../../services/uploadProgressStore"
+      ],
+      "exports": [
+        "ProjectWorkspace"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/DeletionApprovalQueue.tsx",
+      "lines": 109,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-hot-toast",
+        "../types",
+        "../services/fileDeletionService"
+      ],
+      "exports": [
+        "DeletionApprovalQueue"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/DeletionArchivePanel.tsx",
+      "lines": 83,
+      "imports": [
+        "react",
+        "../types",
+        "../constants"
+      ],
+      "exports": [
+        "DeletionArchivePanel"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/DeletionRequestModal.tsx",
+      "lines": 100,
+      "imports": [
+        "react",
+        "lucide-react",
+        "./Modal"
+      ],
+      "exports": [
+        "DesignerDeletionKind",
+        "DeletionRequestModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/DesignerBetaNotice.tsx",
+      "lines": 54,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../constants"
+      ],
+      "exports": [
+        "DesignerBetaNotice"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/DocumentationCenter.tsx",
+      "lines": 1149,
+      "imports": [
+        "react",
+        "lucide-react",
+        "./knowledge/extraArticles",
+        "../services/knowledgeHelpful",
+        "react-hot-toast",
+        "./legal/TermsPage",
+        "./legal/PrivacyPage",
+        "./legal/LegalVersionBadge"
+      ],
+      "exports": [
+        "DocumentationCenter"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/EditProjectModal.tsx",
+      "lines": 401,
+      "imports": [
+        "react",
+        "./Modal",
+        "../types",
+        "../constants",
+        "../services/dataService",
+        "../services/telegramNotify",
+        "../services/s3Service",
+        "lucide-react",
+        "react-hot-toast"
+      ],
+      "exports": [
+        "EditProjectModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/employees/AcceptInvitePage.tsx",
+      "lines": 319,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "lucide-react",
+        "react-hot-toast",
+        "../Logo",
+        "../Modal",
+        "../legal/TermsPage",
+        "../legal/PrivacyPage",
+        "../ui/SiteFooter",
+        "../../types",
+        "../../services/orgService",
+        "../../services/telegramNotify",
+        "../../services/authService",
+        "../../services/supabase",
+        "../../services/legalConfig",
+        "../../services/legalFingerprint"
+      ],
+      "exports": [
+        "AcceptInvitePage"
+      ],
+      "tables": [
+        "profiles"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/employees/EmployeesPanel.tsx",
+      "lines": 516,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-hot-toast",
+        "../../types",
+        "../Avatar",
+        "./InviteEmployeeModal",
+        "../../services/orgPermissions",
+        "../../services/orgService",
+        "../../services/telegramNotify"
+      ],
+      "exports": [
+        "EmployeesPanel"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/employees/InviteEmployeeModal.tsx",
+      "lines": 122,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-hot-toast",
+        "../Modal",
+        "../../types",
+        "./PermissionMatrix",
+        "../../services/orgPermissions",
+        "../../services/orgService"
+      ],
+      "exports": [
+        "InviteEmployeeModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/employees/PermissionMatrix.tsx",
+      "lines": 114,
+      "imports": [
+        "react",
+        "../../types",
+        "../../services/orgPermissions"
+      ],
+      "exports": [
+        "PermissionMatrix"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/FileCard.tsx",
+      "lines": 399,
+      "imports": [
+        "react",
+        "../types",
+        "../constants",
+        "lucide-react",
+        "./PdfThumbnail",
+        "../services/s3Service",
+        "../services/uploadMime",
+        "./Modal",
+        "../services/orgPermissions"
+      ],
+      "exports": [
+        "FileCard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/FileUploader.tsx",
+      "lines": 177,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-hot-toast",
+        "../services/uploadMime"
+      ],
+      "exports": [
+        "PROJECT_FILE_MAX_MB",
+        "OTHER_FILES_ACCEPT",
+        "FileUploader"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/GlobalErrorBoundary.tsx",
+      "lines": 46,
+      "imports": [
+        "react",
+        "../services/logSanitizer"
+      ],
+      "exports": [
+        "GlobalErrorBoundary"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/HScrollTabs.tsx",
+      "lines": 75,
+      "imports": [
+        "react"
+      ],
+      "exports": [
+        "HScrollTabs"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ImageLightbox.tsx",
+      "lines": 55,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types"
+      ],
+      "exports": [
+        "ImageLightbox"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/knowledge/extraArticles.tsx",
+      "lines": 397,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "EXTRA_KNOWLEDGE_DOCS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/legal/LegalVersionBadge.tsx",
+      "lines": 39,
+      "imports": [
+        "react",
+        "../../services/legalFingerprint",
+        "../../services/legalConfig"
+      ],
+      "exports": [
+        "LegalVersionBadge"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/legal/PrivacyPage.tsx",
+      "lines": 158,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-router-dom",
+        "../ui/SiteFooter",
+        "./LegalVersionBadge"
+      ],
+      "exports": [
+        "PrivacyPage",
+        "PrivacyContent"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/legal/ReconsentModal.tsx",
+      "lines": 134,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../../types",
+        "../../services/authService",
+        "../../services/legalConfig",
+        "../../services/legalFingerprint",
+        "./PrivacyPage",
+        "./TermsPage",
+        "./LegalVersionBadge"
+      ],
+      "exports": [
+        "ReconsentModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/legal/TermsPage.tsx",
+      "lines": 133,
+      "imports": [
+        "react",
+        "lucide-react",
+        "react-router-dom",
+        "../ui/SiteFooter",
+        "./LegalVersionBadge"
+      ],
+      "exports": [
+        "TermsPage",
+        "TermsContent"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Lightbox.tsx",
+      "lines": 45,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types",
+        "./useSignedUrl"
+      ],
+      "exports": [
+        "Lightbox"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Logo.tsx",
+      "lines": 63,
+      "imports": [
+        "react",
+        "../constants"
+      ],
+      "exports": [
+        "BetaBadge",
+        "Logo"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Modal.tsx",
+      "lines": 50,
+      "imports": [
+        "react",
+        "react-dom",
+        "lucide-react"
+      ],
+      "exports": [
+        "Modal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Onboarding.tsx",
+      "lines": 140,
+      "imports": [
+        "react",
+        "../types",
+        "../services/dataService",
+        "../constants",
+        "lucide-react"
+      ],
+      "exports": [
+        "Onboarding"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/PdfThumbnail.tsx",
+      "lines": 116,
+      "imports": [
+        "react",
+        "lucide-react",
+        "pdfjs-dist",
+        "pdfjs-dist/build/pdf.worker.min.mjs?url"
+      ],
+      "exports": [
+        "PdfThumbnail"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ProfileModal.tsx",
+      "lines": 382,
+      "imports": [
+        "react",
+        "./Modal",
+        "../types",
+        "../services/dataService",
+        "../services/telegramNotify",
+        "../constants",
+        "lucide-react",
+        "./Avatar",
+        "react-hot-toast"
+      ],
+      "exports": [
+        "ProfileModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ProjectActivityLog.tsx",
+      "lines": 179,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types",
+        "./Avatar",
+        "../services/activityLogService",
+        "../services/activityLogLabels"
+      ],
+      "exports": [
+        "ProjectActivityLog"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ProjectCard.tsx",
+      "lines": 237,
+      "imports": [
+        "react",
+        "../types",
+        "lucide-react",
+        "./Avatar",
+        "../constants",
+        "../services/s3Service"
+      ],
+      "exports": [
+        "ProjectCard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ProjectOverview.tsx",
+      "lines": 491,
+      "imports": [
+        "react",
+        "react-hot-toast",
+        "lucide-react",
+        "../types",
+        "./useSignedUrl",
+        "../constants",
+        "./Avatar",
+        "./ProjectTimeline",
+        "../services/dataService",
+        "../services/telegramNotify",
+        "../services/activityLogService",
+        "../services/orgPermissions"
+      ],
+      "exports": [
+        "ProjectOverview"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ProjectTimeline.tsx",
+      "lines": 177,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types"
+      ],
+      "exports": [
+        "WorkflowStageId",
+        "WorkflowStageState",
+        "WORKFLOW_STAGES",
+        "isWorkflowStageId",
+        "ProjectTimeline"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/QuestionnaireTab.tsx",
+      "lines": 439,
+      "imports": [
+        "react",
+        "../types",
+        "../services/dataService",
+        "../services/telegramNotify",
+        "../services/orgPermissions",
+        "./QuestionnaireWizard",
+        "../data/defaultQuestionnaire",
+        "lucide-react"
+      ],
+      "exports": [
+        "QuestionnaireTab"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/QuestionnaireWizard.tsx",
+      "lines": 1043,
+      "imports": [
+        "react",
+        "../types",
+        "lucide-react",
+        "../data/defaultQuestionnaire",
+        "../data/briefAesthetics",
+        "./brief/AestheticsBlocks",
+        "./brief/briefIcons",
+        "./brief/briefPdfVisuals",
+        "../services/dataService",
+        "jspdf",
+        "pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url",
+        "pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url"
+      ],
+      "exports": [
+        "SelectedRoom",
+        "QuestionnaireWizard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ServiceFeatures.tsx",
+      "lines": 238,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "ServiceFeatures"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Sidebar.tsx",
+      "lines": 136,
+      "imports": [
+        "react",
+        "../constants",
+        "../types",
+        "lucide-react",
+        "./Logo",
+        "./UnreadBadge",
+        "../services/orgPermissions"
+      ],
+      "exports": [
+        "Sidebar"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/Spinner.tsx",
+      "lines": 25,
+      "imports": [
+        "react",
+        "lucide-react"
+      ],
+      "exports": [
+        "Spinner"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/StrictCookieConsent.tsx",
+      "lines": 92,
+      "imports": [
+        "react",
+        "react-router-dom"
+      ],
+      "exports": [
+        "COOKIE_CONSENT_KEY",
+        "CookieConsentState",
+        "readCookieConsent",
+        "marketingAllowed",
+        "StrictCookieConsent"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/SupportChatModal.tsx",
+      "lines": 135,
+      "imports": [
+        "react",
+        "./Modal",
+        "./Chat",
+        "../types",
+        "../services/dataService",
+        "../services/telegramNotify"
+      ],
+      "exports": [
+        "SupportChatModal"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/TelegramNudge.tsx",
+      "lines": 156,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types",
+        "../constants",
+        "../services/dataService"
+      ],
+      "exports": [
+        "isTelegramNudgeOptedOut",
+        "isTelegramNudgeDismissed",
+        "dismissTelegramNudge",
+        "clearTelegramNudgeDismissals",
+        "shouldOfferTelegramNudge",
+        "TelegramNudge"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ui/HoverMenu.tsx",
+      "lines": 216,
+      "imports": [
+        "react"
+      ],
+      "exports": [
+        "HoverMenuGroup",
+        "HoverMenu",
+        "menuItemClass",
+        "menuNestedItemClass",
+        "menuItemLabelClass",
+        "menuBranchLabelClass",
+        "menuNestedLabelClass",
+        "HoverSubmenu"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ui/index.ts",
+      "lines": 3,
+      "imports": [
+        "./SiteFooter",
+        "./HoverMenu"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/ui/SiteFooter.tsx",
+      "lines": 77,
+      "imports": [
+        "react",
+        "react-router-dom",
+        "../../constants",
+        "../Logo"
+      ],
+      "exports": [
+        "SiteFooter"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/UnreadBadge.tsx",
+      "lines": 62,
+      "imports": [
+        "react",
+        "../services/supabase",
+        "../services/orgPermissions"
+      ],
+      "exports": [
+        "UnreadBadge"
+      ],
+      "tables": [
+        "messages"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/UploadProgressWidget.tsx",
+      "lines": 177,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../services/uploadProgressStore"
+      ],
+      "exports": [
+        "UploadProgressWidget"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/useSignedUrl.ts",
+      "lines": 19,
+      "imports": [
+        "react",
+        "../services/s3Service"
+      ],
+      "exports": [
+        "useSignedUrl"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/VisualizationBoard.tsx",
+      "lines": 406,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../types",
+        "./FileCard",
+        "./FileUploader",
+        "../data/defaultQuestionnaire",
+        "../constants",
+        "../services/orgPermissions",
+        "../services/activityLogService",
+        "./useSignedUrl",
+        "../services/s3Service"
+      ],
+      "exports": [
+        "UNASSIGNED_ROOM",
+        "VisualizationBoard"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/VisualizationViewer.tsx",
+      "lines": 813,
+      "imports": [
+        "react",
+        "react-dom",
+        "lucide-react",
+        "../constants",
+        "../types",
+        "../services/dataService",
+        "../services/s3Service",
+        "./Avatar",
+        "../services/orgPermissions",
+        "./useSignedUrl"
+      ],
+      "exports": [
+        "VisualizationViewer"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "components/VoiceMessagePlayer.tsx",
+      "lines": 185,
+      "imports": [
+        "react",
+        "lucide-react",
+        "../services/voiceMessage"
+      ],
+      "exports": [
+        "VoiceMessagePlayer"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/activityLogLabels.ts",
+      "lines": 85,
+      "imports": [
+        "../constants"
+      ],
+      "exports": [
+        "ActivityEventFilter",
+        "matchesEventFilter",
+        "describeActivity",
+        "formatActivityTime",
+        "activityDotClass"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/activityLogService.ts",
+      "lines": 197,
+      "imports": [
+        "../types",
+        "./orgPermissions",
+        "./logSanitizer",
+        "./supabase"
+      ],
+      "exports": [
+        "logProjectActivity",
+        "logFileUploadActivity",
+        "logFileDecisionActivity",
+        "logFileCommentActivity",
+        "logFileViewActivity",
+        "fetchProjectActivityLogs"
+      ],
+      "tables": [
+        "profiles",
+        "projects",
+        "activity_logs",
+        "files"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/authService.ts",
+      "lines": 95,
+      "imports": [
+        "./supabase"
+      ],
+      "exports": [
+        "registerLegalDocs",
+        "signUp",
+        "signIn",
+        "signOut",
+        "getCurrentSession",
+        "subscribeToAuthChanges"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/chatModeration.ts",
+      "lines": 103,
+      "imports": [],
+      "exports": [
+        "ModerationCategory",
+        "MODERATION_CATEGORY_LABEL",
+        "MESSAGE_EDIT_WINDOW_MS",
+        "MAX_CHAT_CHARS",
+        "CHAT_RATE_PER_MINUTE",
+        "MODERATION_RULES",
+        "normalizeModerationText",
+        "scanChatText",
+        "scanChatPayload",
+        "clipChatText",
+        "messageEditRemainingMs",
+        "canAuthorEditMessage",
+        "formatEditCountdown"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/dataService.ts",
+      "lines": 1961,
+      "imports": [
+        "./supabase",
+        "../types",
+        "./s3Service",
+        "./fileHashTip",
+        "./uploadMime",
+        "./storagePaths",
+        "./activityLogService",
+        "./chatModeration",
+        "files"
+      ],
+      "exports": [
+        "isBlankProjectConcept",
+        "normalizeProjectConcept",
+        "ProfileRow",
+        "FileRow",
+        "ProjectRow",
+        "isTelegramLinked",
+        "displayTelegramHandle",
+        "mapProfileToUser",
+        "fetchLatestConsentVersions",
+        "triggerTelegramNotification",
+        "fetchUserProfile",
+        "fetchUsersByRole",
+        "updateUserProfile",
+        "fetchOwnProfile",
+        "ensureProfileEmail",
+        "unlinkTelegram",
+        "uploadUserAvatar",
+        "logAdminAudit",
+        "blockUser",
+        "deleteUser",
+        "terminateOwnAccount",
+        "fetchProjects",
+        "fetchProjectDetails",
+        "inviteClientToProject",
+        "createNewProject",
+        "updateProject",
+        "uploadProjectCover",
+        "deleteProject",
+        "fetchMessages",
+        "sendMessage",
+        "updateMessageText",
+        "deleteMessage",
+        "markMessagesAsRead",
+        "SupportThreadInfo",
+        "fetchSupportThreads",
+        "fetchUnreadSupportCounts",
+        "markSupportMessagesAsRead",
+        "fetchDesignerClients",
+        "ChatSummary",
+        "fetchDesignerChats",
+        "updateFileStatus",
+        "fetchFileComments",
+        "addFileComment",
+        "clearFileRoomOnTab",
+        "clearVisualizationRoomOnFiles",
+        "createDeletionRequest",
+        "submitDesignerDeletionRequest",
+        "fetchDeletionRequests",
+        "checkUserDeletionRequest",
+        "updateDeletionRequestStatus",
+        "archiveAndExecuteDeletion",
+        "fetchDeletionArchives",
+        "uploadProjectFile",
+        "deleteFile",
+        "SubscriptionCallbackPayload",
+        "applyChatRealtime",
+        "subscribeToMessages",
+        "uploadChatAttachment",
+        "fetchSupportMessages",
+        "sendSupportMessage",
+        "updateSupportMessageText",
+        "deleteSupportMessage",
+        "deleteSupportThread",
+        "subscribeToSupportMessages",
+        "fetchQuestionnaire",
+        "createQuestionnaire",
+        "updateQuestionnaireAnswers",
+        "completeQuestionnaire",
+        "uploadQuestionnaireFile",
+        "resetQuestionnaire",
+        "compressBriefStylePhoto",
+        "uploadBriefStylePhoto",
+        "deleteStorageByPublicUrl"
+      ],
+      "tables": [
+        "projects",
+        "consent_logs",
+        "profiles",
+        "admin_audit_log",
+        "avatars",
+        "files",
+        "messages",
+        "support_messages",
+        "file_comments",
+        "deletion_requests",
+        "deletion-archive",
+        "project_questionnaires",
+        "deletion_archives"
+      ],
+      "rpc": [
+        "block_user",
+        "delete_user_securely",
+        "terminate_own_account",
+        "get_designer_chats_summary"
+      ],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/fileDeletionService.ts",
+      "lines": 52,
+      "imports": [
+        "./supabase",
+        "./s3Service",
+        "./storagePaths"
+      ],
+      "exports": [
+        "handleRequestDeletion",
+        "handleRejectDeletion",
+        "handleApproveDeletion",
+        "fetchRequesterNames"
+      ],
+      "tables": [
+        "files",
+        "profiles"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/fileHashTip.ts",
+      "lines": 24,
+      "imports": [
+        "./supabase"
+      ],
+      "exports": [
+        "sha256Hex",
+        "reportFileHash"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/geminiService.ts",
+      "lines": 9,
+      "imports": [],
+      "exports": [
+        "generateDesignConcept"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/knowledgeHelpful.ts",
+      "lines": 43,
+      "imports": [
+        "./supabase"
+      ],
+      "exports": [
+        "fetchKnowledgeHelpful",
+        "setKnowledgeHelpful"
+      ],
+      "tables": [
+        "knowledge_helpful"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/legalConfig.ts",
+      "lines": 32,
+      "imports": [],
+      "exports": [
+        "CURRENT_POLICY_VERSION",
+        "CURRENT_TERMS_VERSION",
+        "CURRENT_DOCUMENT_VERSION",
+        "POLICY_EFFECTIVE_FROM",
+        "TERMS_EFFECTIVE_FROM",
+        "formatLegalDate",
+        "CONSENT_TYPES",
+        "ConsentType",
+        "CONSENT_TYPE_LABELS",
+        "CONSENT_BUCKET"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/legalFingerprint.ts",
+      "lines": 32,
+      "imports": [],
+      "exports": [
+        "LegalFingerprint",
+        "LEGAL_FINGERPRINTS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/legalGenerator.ts",
+      "lines": 216,
+      "imports": [
+        "jspdf",
+        "./legalConfig",
+        "pdfjs-dist/standard_fonts/LiberationSans-Regular.ttf?url",
+        "pdfjs-dist/standard_fonts/LiberationSans-Bold.ttf?url"
+      ],
+      "exports": [
+        "LegalUserData",
+        "transliterate",
+        "getMoscowDateStr",
+        "getTechnicalAudit",
+        "createPrimaryRecordJSON",
+        "createPDFBlob"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/logSanitizer.ts",
+      "lines": 41,
+      "imports": [],
+      "exports": [
+        "sanitizeLogValue",
+        "sanitizeLogDetails",
+        "safeConsoleError"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/mockData.ts",
+      "lines": 195,
+      "imports": [
+        "../types"
+      ],
+      "exports": [
+        "MOCK_DESIGNER",
+        "MOCK_CLIENT",
+        "INITIAL_PROJECT"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/orgPermissions.ts",
+      "lines": 103,
+      "imports": [
+        "../types"
+      ],
+      "exports": [
+        "TabPermissionDef",
+        "TAB_PERMISSIONS",
+        "REQUEST_DELETE",
+        "APPROVE_DELETION",
+        "ORG_ROLE_LABELS",
+        "permissionLabel",
+        "defaultPermissionsForRole",
+        "TabAccess",
+        "accessForTab",
+        "buildPermissions",
+        "FileDeletionMode",
+        "getFileDeletionMode",
+        "isPlatformAdmin",
+        "isAdminActorRole",
+        "canViewProjectJournal",
+        "canApproveDeletion",
+        "canRequestDeletion",
+        "isPendingDeletion"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/orgService.ts",
+      "lines": 213,
+      "imports": [
+        "../types",
+        "./supabase",
+        "./dataService"
+      ],
+      "exports": [
+        "generateInviteToken",
+        "inviteAcceptUrl",
+        "fetchOrganizationDirectorId",
+        "fetchMyOrganization",
+        "fetchOrganizationMembers",
+        "fetchPendingInvites",
+        "createOrganization",
+        "sendInvite",
+        "revokeInvite",
+        "resendInvite",
+        "InvitePreview",
+        "previewInvite",
+        "acceptInvite",
+        "refreshCurrentProfile",
+        "requestOrganizationDeletion",
+        "cancelOrganizationDeletion",
+        "finalizeOrganizationDeletion"
+      ],
+      "tables": [
+        "profiles",
+        "organizations",
+        "invites"
+      ],
+      "rpc": [
+        "create_organization",
+        "preview_invite",
+        "accept_invite",
+        "request_organization_deletion",
+        "cancel_organization_deletion",
+        "finalize_organization_deletion"
+      ],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/otpCaptcha.ts",
+      "lines": 50,
+      "imports": [
+        "./supabase"
+      ],
+      "exports": [
+        "OtpChallenge",
+        "fetchOtpChallenge",
+        "sendOtpWithCaptcha"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/otpGuard.ts",
+      "lines": 86,
+      "imports": [],
+      "exports": [
+        "otpSendCooldownSec",
+        "markOtpSent",
+        "otpVerifyLockSec",
+        "markOtpVerifyFailed",
+        "clearOtpVerifyFails"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/s3Service.ts",
+      "lines": 220,
+      "imports": [
+        "./supabase",
+        "./storagePaths",
+        "./uploadMime",
+        "./logSanitizer"
+      ],
+      "exports": [
+        "parseStorageRef",
+        "getPublicUrl",
+        "objectPathFromPublicUrl",
+        "resolveReadableUrl",
+        "uploadObject",
+        "fetchPdfData",
+        "getSignedViewUrl",
+        "getSignedDownloadUrl",
+        "deleteObject",
+        "deleteFileFromS3"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/safeRole.ts",
+      "lines": 9,
+      "imports": [
+        "../types"
+      ],
+      "exports": [
+        "sanitizeSignupRole"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/storagePaths.ts",
+      "lines": 100,
+      "imports": [
+        "../types",
+        "./uploadMime"
+      ],
+      "exports": [
+        "STORAGE_BUCKETS",
+        "isUuid",
+        "sanitizeFileName",
+        "userRootPrefix",
+        "legalObjectPath",
+        "projectTabObjectPath",
+        "projectCoverObjectPath",
+        "questionnaireObjectPath",
+        "briefStyleRefObjectPath",
+        "projectPrefix",
+        "chatObjectPath",
+        "avatarObjectPath",
+        "projectOwnerId"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/supabase.ts",
+      "lines": 33,
+      "imports": [
+        "@supabase/supabase-js"
+      ],
+      "exports": [
+        "SUPABASE_URL",
+        "SUPABASE_ANON_KEY",
+        "supabase"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/telegramNotify.ts",
+      "lines": 677,
+      "imports": [
+        "../types",
+        "../constants",
+        "./dataService",
+        "./orgService",
+        "./orgPermissions",
+        "./voiceMessage",
+        "./supabase"
+      ],
+      "exports": [
+        "TelegramCategory",
+        "escapeHtml",
+        "clipText",
+        "tabLabel",
+        "roleLabel",
+        "isEmailContact",
+        "normalizeTelegramHandle",
+        "projectPeerIds",
+        "notifyTelegram",
+        "notifyPeers",
+        "notifyAdmins",
+        "notifyChatModerationAlert",
+        "notifyFilesUploaded",
+        "notifyChatMessage",
+        "notifyFileDecision",
+        "notifyFileComment",
+        "notifyProjectStage",
+        "notifyQuestionnaireReady",
+        "notifyQuestionnaireDone",
+        "notifyQuestionnaireFile",
+        "notifySupportToAdmin",
+        "notifySupportReply",
+        "notifyRegistration",
+        "notifyDesignerClientJoined",
+        "notifyProjectAssigned",
+        "notifyRegisteredClientByEmail",
+        "notifyStudioCreated",
+        "notifyStudioInviteSent",
+        "notifyStudioInviteAccepted",
+        "notifyStudioDeletionRequested",
+        "notifyStudioDeletionCancelled",
+        "notifyStudioDeleted",
+        "notifyAccountDeletion",
+        "notifyDeletionRequestFiled",
+        "notifyDeletionRequestResolved"
+      ],
+      "tables": [
+        "profiles"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/uploadMime.ts",
+      "lines": 151,
+      "imports": [],
+      "exports": [
+        "fileBaseName",
+        "extensionChain",
+        "lastExtension",
+        "hasExecutableExtension",
+        "stripExecutableTails",
+        "isOfficeFileName",
+        "shouldForceAttachment",
+        "safeAttachmentName",
+        "isDangerousUploadName",
+        "assertSafeUpload"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/uploadProgressStore.ts",
+      "lines": 65,
+      "imports": [],
+      "exports": [
+        "UploadItemStatus",
+        "UploadItem",
+        "UploadProgressState",
+        "subscribeUploadProgress",
+        "getUploadProgress",
+        "startUploadBatch",
+        "updateUploadItem",
+        "dismissUploadProgress",
+        "clearUploadProgress"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "services/voiceMessage.ts",
+      "lines": 136,
+      "imports": [],
+      "exports": [
+        "VOICE_MESSAGE_TEXT",
+        "MAX_VOICE_SECONDS",
+        "MAX_TRANSCRIPT_CHARS",
+        "voiceTranscriptOf",
+        "getSpeechRecognitionCtor",
+        "createLiveSpeechRecognizer",
+        "isVoiceAttachment",
+        "durationFromVoiceName",
+        "formatVoiceClock",
+        "pickRecorderMime",
+        "extensionForMime",
+        "voiceFileFromBlob",
+        "waveformFromSeed"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "data/briefAesthetics.ts",
+      "lines": 104,
+      "imports": [],
+      "exports": [
+        "InteriorStyleCard",
+        "MetalOption",
+        "ColorMoodboard",
+        "INTERIOR_STYLES",
+        "CUSTOM_STYLE_SLOTS",
+        "CustomStyleSlotId",
+        "StyleCustomAnswer",
+        "customStyleAnswerKey",
+        "normalizeStyleAnswers",
+        "METAL_OPTIONS",
+        "COLOR_MOODBOARDS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "data/briefBaseSteps.ts",
+      "lines": 1547,
+      "imports": [
+        "../types"
+      ],
+      "exports": [
+        "BASE_STEPS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "data/defaultQuestionnaire.ts",
+      "lines": 713,
+      "imports": [
+        "../types",
+        "./briefBaseSteps"
+      ],
+      "exports": [
+        "RoomType",
+        "ROOM_TYPES",
+        "ROOM_TEMPLATES",
+        "DEFAULT_QUESTIONNAIRE"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "data/knowledgeNav.ts",
+      "lines": 36,
+      "imports": [],
+      "exports": [
+        "KnowledgeArticle",
+        "KNOWLEDGE_NAV"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/backup-to-gdrive/index.ts",
+      "lines": 273,
+      "imports": [
+        "https://deno.land/std@0.168.0/http/server.ts",
+        "https://esm.sh/@supabase/supabase-js@2",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "files"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/backup-to-gdrive/test_jwt.ts",
+      "lines": 120,
+      "imports": [
+        "https://esm.sh/@supabase/supabase-js@2"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/file-hash-tip/index.ts",
+      "lines": 116,
+      "imports": [
+        "npm:@supabase/supabase-js@2.39.7",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "files"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/generate-legal-docs/index.ts",
+      "lines": 215,
+      "imports": [
+        "npm:@supabase/supabase-js@2.39.7",
+        "../_shared/legalConfig.ts",
+        "../_shared/consentCertificate.ts",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "profiles",
+        "legal_documents",
+        "consent_logs"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/invite-client/index.ts",
+      "lines": 226,
+      "imports": [
+        "npm:@supabase/supabase-js@2.39.7",
+        "npm:nodemailer@6.9.16",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "profiles",
+        "projects"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/otp-captcha/index.ts",
+      "lines": 146,
+      "imports": [
+        "npm:@supabase/supabase-js@2.39.7"
+      ],
+      "exports": [],
+      "tables": [
+        "otp_captcha_challenges"
+      ],
+      "rpc": [
+        "otp_captcha_budget_ok"
+      ],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/telegram-bot/index.ts",
+      "lines": 103,
+      "imports": [
+        "https://deno.land/std@0.168.0/http/server.ts",
+        "npm:@supabase/supabase-js@2.39.7",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "profiles"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/telegram-webhook/index.ts",
+      "lines": 429,
+      "imports": [
+        "npm:@supabase/supabase-js@2.39.7",
+        "../_shared/cors.ts"
+      ],
+      "exports": [],
+      "tables": [
+        "profiles",
+        "projects"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/_shared/consentCertificate.ts",
+      "lines": 190,
+      "imports": [
+        "npm:pdf-lib@1.17.1",
+        "./legalConfig.ts"
+      ],
+      "exports": [
+        "ConsentSource",
+        "buildCanonicalPayload",
+        "sha256Hex",
+        "extractClientIp",
+        "moscowTimestamp",
+        "createConsentCertificatePdf"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/_shared/cors.ts",
+      "lines": 27,
+      "imports": [],
+      "exports": [
+        "corsHeadersFor"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/functions/_shared/legalConfig.ts",
+      "lines": 27,
+      "imports": [],
+      "exports": [
+        "CURRENT_DOCUMENT_VERSION",
+        "SITE_URL",
+        "CONSENT_BUCKET",
+        "CONSENT_TYPES",
+        "ConsentType",
+        "CONSENT_TYPE_LABELS",
+        "CONSENT_TYPE_URLS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260310200000_add_client_id_to_designer_chats.sql",
+      "lines": 72,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.get_designer_chats_summary"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260311000000_create_gdrive_webhook.sql",
+      "lines": 45,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.webhook_gdrive_backup"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260311_fix_errors.sql",
+      "lines": 30,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.webhook_gdrive_backup"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260901000000_user_storage_layout.sql",
+      "lines": 113,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260901120000_visualization_rooms_comments.sql",
+      "lines": 79,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260901140000_fix_storage_designer_upload.sql",
+      "lines": 85,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.can_write_vizium_storage"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260901180000_layout_rooms.sql",
+      "lines": 7,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260902090000_rkn_compliance.sql",
+      "lines": 106,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.terminate_own_account"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904020000_storage_file_size_80mb.sql",
+      "lines": 6,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260904120000_b2b_multi_tenancy.sql",
+      "lines": 618,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.set_updated_at",
+        "public.stamp_project_organization",
+        "public.is_platform_admin",
+        "public.current_org_id",
+        "public.is_org_member",
+        "public.is_org_director",
+        "public.can_manage_org_invites",
+        "public.protect_profile_org_fields",
+        "public.create_organization",
+        "public.accept_invite",
+        "public.apply_pending_invite_on_profile"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904133000_org_invite_preview_and_colleagues.sql",
+      "lines": 163,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.preview_invite",
+        "public.accept_invite",
+        "public.apply_pending_invite_on_profile"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904140000_file_deletion_approval.sql",
+      "lines": 223,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.can_approve_file_deletion",
+        "public.can_request_file_deletion",
+        "public.staff_can_touch_project",
+        "public.request_file_deletion",
+        "public.reject_file_deletion",
+        "public.approve_file_deletion"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904160000_org_delete_journal_workflow.sql",
+      "lines": 271,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.protect_org_deletion_fields",
+        "public.request_organization_deletion",
+        "public.cancel_organization_deletion",
+        "public.finalize_organization_deletion"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904170000_activity_journal_events.sql",
+      "lines": 151,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.request_file_deletion",
+        "public.reject_file_deletion",
+        "public.approve_file_deletion"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260904180000_consent_logs.sql",
+      "lines": 154,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.prevent_consent_log_mutation"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260905140000_admin_moderator_stealth.sql",
+      "lines": 272,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.request_file_deletion",
+        "public.reject_file_deletion",
+        "public.approve_file_deletion",
+        "public.get_designer_chats_summary"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260905180000_deletion_registry_archive.sql",
+      "lines": 127,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260905190000_knowledge_helpful.sql",
+      "lines": 38,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/migrations/20260907180000_rls_privilege_lock.sql",
+      "lines": 190,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.protect_profile_org_fields",
+        "public.protect_profile_insert_role",
+        "public.protect_invite_privilege",
+        "public.protect_project_parties"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260907190000_storage_mime_lock.sql",
+      "lines": 33,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "storage.protect_object_kind"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260907200000_activity_log_sanitizer.sql",
+      "lines": 33,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.sanitize_activity_details"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260907210000_storage_private_and_chat_rls.sql",
+      "lines": 117,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.can_read_vizium_storage"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260907220000_virus_scan.sql",
+      "lines": 72,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "storage.enqueue_virus_scan"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260907230000_file_scan_status.sql",
+      "lines": 62,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "storage.protect_object_kind"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260908010000_session_guard_and_runtime_lock.sql",
+      "lines": 350,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.get_designer_chats_summary",
+        "public.session_is_active",
+        "public.block_user",
+        "public.can_read_vizium_storage",
+        "public.enforce_message_rate"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260908020000_otp_captcha.sql",
+      "lines": 54,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.otp_captcha_budget_ok"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260909050000_legal_documents_registry.sql",
+      "lines": 64,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.prevent_legal_document_mutation"
+      ]
+    },
+    {
+      "file": "supabase/migrations/20260909060000_chat_moderation_edit_window.sql",
+      "lines": 566,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": [
+        "public.chat_normalize_text",
+        "public.scan_chat_text",
+        "public.chat_flag_from_text",
+        "public.queue_moderation_telegram",
+        "public.after_chat_moderation",
+        "public.before_chat_moderation_flag",
+        "public.after_chat_moderation_notify",
+        "public.enforce_message_edit_window",
+        "public.enforce_support_message_edit_window",
+        "public.enforce_message_rate"
+      ]
+    },
+    {
+      "file": "scripts/backup.sh",
+      "lines": 400,
+      "imports": [
+        "$STORAGE_CONTAINER"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/check-mail-dns.sh",
+      "lines": 37,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/check-s3-object-lock.sh",
+      "lines": 45,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/generate-email-logo.mjs",
+      "lines": 245,
+      "imports": [
+        "node:zlib",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/install-github-runner.sh",
+      "lines": 59,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/legal-fingerprint.mjs",
+      "lines": 170,
+      "imports": [
+        "node:crypto",
+        "node:fs",
+        "node:path",
+        "node:url"
+      ],
+      "exports": [
+        "LegalFingerprint",
+        "LEGAL_FINGERPRINTS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/pull-latest-backup.ps1",
+      "lines": 26,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/restore-test.sh",
+      "lines": 57,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vizium-gitflic-mirror.sh",
+      "lines": 46,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vizium-scan.py",
+      "lines": 224,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-apply-caddy-headers.py",
+      "lines": 75,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-apply-clamav.py",
+      "lines": 8,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-apply-kong-security.py",
+      "lines": 251,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-apply-runtime-hardening.py",
+      "lines": 137,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-harden-infra.py",
+      "lines": 222,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-harden-ssh.sh",
+      "lines": 63,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-install-dr.sh",
+      "lines": 147,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-install-mail-templates.sh",
+      "lines": 93,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "scripts/vps-remove-clamav.py",
+      "lines": 35,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": ".github/workflows/apply-clamav.yml",
+      "lines": 64,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": ".github/workflows/apply-rls-lock.yml",
+      "lines": 86,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": ".github/workflows/db-backup.yml",
+      "lines": 42,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": ".github/workflows/deploy-ui.yml",
+      "lines": 106,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "deploy/caddy-security-headers.caddy",
+      "lines": 15,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "deploy/nginx-auth-ratelimit.conf",
+      "lines": 21,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "App.tsx",
+      "lines": 442,
+      "imports": [
+        "react",
+        "./types",
+        "./services/authService",
+        "./services/supabase",
+        "./services/dataService",
+        "./services/safeRole",
+        "./components/employees/AcceptInvitePage",
+        "./components/ProfileModal",
+        "./components/SupportChatModal",
+        "./components/DocumentationCenter",
+        "./components/Modal",
+        "./components/Onboarding",
+        "./components/Auth",
+        "./components/AppHeader",
+        "./components/TelegramNudge",
+        "lucide-react",
+        "react-router-dom",
+        "react-hot-toast",
+        "./components/dashboards/AdminDashboard",
+        "./components/dashboards/DesignerDashboard",
+        "./components/dashboards/ClientDashboard",
+        "./components/GlobalErrorBoundary",
+        "./components/legal/TermsPage",
+        "./components/legal/PrivacyPage",
+        "./components/legal/ReconsentModal",
+        "./services/legalConfig",
+        "./components/StrictCookieConsent",
+        "./components/brief/BriefAestheticsPreview"
+      ],
+      "exports": [],
+      "tables": [
+        "profiles"
+      ],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "types.ts",
+      "lines": 294,
+      "imports": [],
+      "exports": [
+        "UserRole",
+        "OrgRole",
+        "InviteStatus",
+        "FileLifecycleStatus",
+        "ProjectStatus",
+        "FileStatus",
+        "TabId",
+        "User",
+        "ProjectFile",
+        "Project",
+        "FileComment",
+        "ChatMessage",
+        "Organization",
+        "Invite",
+        "ActivityLog",
+        "DeletionRequest",
+        "DeletionArchive",
+        "QuestionnaireMode",
+        "Questionnaire",
+        "QuestionType",
+        "QuestionOption",
+        "Question",
+        "QuestionGroup",
+        "QuestionnaireStep"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "constants.tsx",
+      "lines": 232,
+      "imports": [
+        "react",
+        "lucide-react",
+        "./types"
+      ],
+      "exports": [
+        "BRAND_NAME",
+        "BRAND_BETA",
+        "BRAND_EMAIL",
+        "TELEGRAM_BOT_USERNAME",
+        "telegramBotUrl",
+        "telegramBotStartUrl",
+        "BRAND_OPERATOR_EMAIL",
+        "BRAND_SITE",
+        "BRAND_OPERATOR",
+        "BRAND_OPERATOR_FORM",
+        "BRAND_INN",
+        "TabConfig",
+        "TABS",
+        "STATUS_COLORS",
+        "STATUS_LABELS",
+        "VIZ_DECISION_LABELS",
+        "VIZ_DECISION_BADGE",
+        "AlbumKind",
+        "LAYOUT_ROOM_PRESETS",
+        "ALBUM_COPY",
+        "isProjectCompleted",
+        "projectLifeLabel",
+        "PROJECT_STATUS_LABELS"
+      ],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "index.tsx",
+      "lines": 35,
+      "imports": [
+        "react",
+        "react-dom/client",
+        "./App"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "index.css",
+      "lines": 323,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "vite.config.ts",
+      "lines": 46,
+      "imports": [
+        "vite",
+        "@vitejs/plugin-react",
+        "@tailwindcss/vite"
+      ],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "tsconfig.json",
+      "lines": 34,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "package.json",
+      "lines": 33,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "index.html",
+      "lines": 58,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.auth-hardening.yml",
+      "lines": 19,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.clamav.yml",
+      "lines": 6,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.infra-hardening.yml",
+      "lines": 13,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.invite-smtp.yml",
+      "lines": 10,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.runtime-hardening.yml",
+      "lines": 26,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.telegram-egress.yml",
+      "lines": 7,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    },
+    {
+      "file": "supabase/docker-compose.templates.yml",
+      "lines": 21,
+      "imports": [],
+      "exports": [],
+      "tables": [],
+      "rpc": [],
+      "sqlFunctions": []
+    }
+  ]
+}

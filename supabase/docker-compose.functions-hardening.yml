@@ -1,0 +1,17 @@
+# Overlay only. Recreate functions, never Postgres:
+#   docker compose -f docker-compose.yml -f docker-compose.caddy.yml \
+#     -f docker-compose.functions-hardening.yml up -d --no-deps --force-recreate functions
+#
+# otp-captcha talks to GoTrue directly so public /auth/v1/otp can be denied at Envoy.
+services:
+  functions:
+    environment:
+      GOTRUE_URL: http://auth:9999
+      MAX_BOT_TOKEN: ${MAX_BOT_TOKEN:-}
+      MAX_WEBHOOK_SECRET: ${MAX_WEBHOOK_SECRET:-}
+      MAX_BOT_USERNAME: ${MAX_BOT_USERNAME:-se14531948_bot}
+      MAX_OUTBOUND: ${MAX_OUTBOUND:-off}
+      DENO_CERT: /etc/ssl/certs/max-ca-bundle.crt
+      SSL_CERT_FILE: /etc/ssl/certs/max-ca-bundle.crt
+    volumes:
+      - /root/supabase/docker/volumes/certs/max-ca-bundle.crt:/etc/ssl/certs/max-ca-bundle.crt:ro

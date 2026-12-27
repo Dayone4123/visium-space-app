@@ -1,0 +1,41 @@
+name: RKN earliest PD timestamp (read-only)
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: rkn-earliest-pd
+  cancel-in-progress: false
+
+jobs:
+  inspect:
+    name: Earliest PD timestamps
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Read-only MIN(created_at) across PD-bearing relations
+        run: |
+          set -euo pipefail
+          echo RKN_EARLIEST_PD_START
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "
+          SELECT src, ts
+          FROM (
+            SELECT 'auth.users'::text AS src, MIN(created_at) AS ts FROM auth.users
+            UNION ALL SELECT 'public.profiles', MIN(created_at) FROM public.profiles
+            UNION ALL SELECT 'public.consent_logs', MIN(created_at) FROM public.consent_logs
+            UNION ALL SELECT 'public.projects', MIN(created_at) FROM public.projects
+            UNION ALL SELECT 'public.files', MIN(created_at) FROM public.files
+            UNION ALL SELECT 'public.messages', MIN(created_at) FROM public.messages
+            UNION ALL SELECT 'public.support_messages', MIN(created_at) FROM public.support_messages
+            UNION ALL SELECT 'public.guest_support_sessions', MIN(created_at) FROM public.guest_support_sessions
+            UNION ALL SELECT 'public.moderation_alerts', MIN(created_at) FROM public.moderation_alerts
+            UNION ALL SELECT 'public.organizations', MIN(created_at) FROM public.organizations
+            UNION ALL SELECT 'public.invites', MIN(created_at) FROM public.invites
+          ) x
+          WHERE ts IS NOT NULL
+          ORDER BY ts ASC;
+          "
+          echo RKN_EARLIEST_PD_END

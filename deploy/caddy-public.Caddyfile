@@ -1,0 +1,103 @@
+(vizium_api_proxy) {
+	reverse_proxy api-gw:8000 {
+		header_up -X-Forwarded-For
+		header_up X-Forwarded-For {http.request.remote.host}
+		header_up X-Real-IP {http.request.remote.host}
+		transport http {
+			read_timeout 180s
+			write_timeout 180s
+		}
+	}
+}
+
+{$PROXY_DOMAIN} {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+	header -server
+
+	@storage path /storage/v1/*
+	@realtime path /realtime/v1/*
+	@auth path /auth/v1/*
+	@functions path /functions/v1/*
+	@rest path /rest/v1/*
+	@other_api path /graphql/v1 /mcp /sso/*
+
+	handle @storage {
+		import vizium_api_proxy
+	}
+	handle @realtime {
+		import vizium_api_proxy
+	}
+	handle @auth {
+		request_body {
+			max_size 32KB
+		}
+		import vizium_api_proxy
+	}
+	handle @functions {
+		request_body {
+			max_size 256KB
+		}
+		import vizium_api_proxy
+	}
+	handle @rest {
+		request_body {
+			max_size 1MB
+		}
+		import vizium_api_proxy
+	}
+	handle @other_api {
+		request_body {
+			max_size 1MB
+		}
+		import vizium_api_proxy
+	}
+
+	handle {
+		respond 404
+	}
+}
+
+http://vizium-space.ru, http://www.vizium-space.ru {
+	redir https://vizium-space.ru{uri} 308
+}
+
+vizium-space.ru {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+		Content-Security-Policy `default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.vizium-space.ru; font-src 'self'; connect-src 'self' https://api.vizium-space.ru wss://api.vizium-space.ru; media-src 'self' blob: https://api.vizium-space.ru; worker-src 'self' blob:; frame-src 'self' blob: https://api.vizium-space.ru; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests`
+	}
+	header -server
+	encode gzip
+	@hashed path /assets/*
+	header @hashed Cache-Control "public, max-age=31536000, immutable"
+	@html path / /index.html
+	header @html Cache-Control "no-cache"
+	root * /srv/vizium-space
+	@spa path /
+	rewrite @spa /index.html
+	file_server
+}
+
+www.vizium-space.ru {
+	header {
+		Strict-Transport-Security "max-age=31536000; includeSubDomains"
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		Permissions-Policy "camera=(), microphone=(self), geolocation=()"
+		Content-Security-Policy "frame-ancestors 'none'"
+	}
+	header -server
+	redir https://vizium-space.ru{uri} 308
+}

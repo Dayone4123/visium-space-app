@@ -1,0 +1,14 @@
+# Не вставлять в live Caddyfile вручную через caddy reload:
+# bcrypt http_basic у Studio ломается. Заголовки накатывает
+# scripts/vps-apply-kong-security.py через Caddy Admin API.
+#
+# После docker restart supabase-caddy снова запустите этот скрипт
+# (это делает deploy-ui.yml и apply-rls-lock.yml).
+
+header {
+	Strict-Transport-Security "max-age=31536000; includeSubDomains"
+	X-Frame-Options "DENY"
+	X-Content-Type-Options "nosniff"
+	Content-Security-Policy "default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://api.vizium-space.ru; font-src 'self'; connect-src 'self' https://api.vizium-space.ru wss://api.vizium-space.ru; media-src 'self' blob: https://api.vizium-space.ru; worker-src 'self' blob:; frame-src 'self' blob: https://api.vizium-space.ru; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests"
+	Referrer-Policy "strict-origin-when-cross-origin"
+}

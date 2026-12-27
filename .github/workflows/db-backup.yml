@@ -1,0 +1,43 @@
+name: Emergency backup (VPS env only)
+
+# Nightly backup is systemd on the VPS: vizium-backup.timer
+# (scripts/vps-install-dr.sh). GitHub must not hold S3 keys.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  backup:
+    name: Dump SQL + Storage, encrypt, upload (keys from /etc/vizium/backup.env)
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 180
+    steps:
+      - name: Make workspace writable
+        run: |
+          set -euo pipefail
+          ws="/opt/actions-runner/_work/${GITHUB_REPOSITORY#*/}"
+          if [ -d "$ws" ]; then
+            docker run --rm -v "$ws":/ws alpine:3.20 \
+              chown -R "$(id -u):$(id -g)" /ws
+          fi
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Full backup
+        run: |
+          test -r /etc/vizium/backup.env || {
+            echo "github-runner cannot read /etc/vizium/backup.env."
+            echo "Need: chmod 750 /etc/vizium && chown root:github-runner /etc/vizium"
+            echo "      chmod 640 /etc/vizium/backup.env && chown root:github-runner /etc/vizium/backup.env"
+            ls -ld /etc/vizium /etc/vizium/backup.env 2>/dev/null || true
+            id
+            exit 1
+          }
+          bash scripts/backup.sh

@@ -1,0 +1,93 @@
+# Bump: raise GoTrue EMAIL_SENT to 15/1h
+name: Apply RLS privilege lock
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths:
+      - "supabase/migrations/20260907180000_rls_privilege_lock.sql"
+      - "supabase/migrations/20260907190000_storage_mime_lock.sql"
+      - "supabase/migrations/20260907200000_activity_log_sanitizer.sql"
+      - "supabase/migrations/20260907210000_storage_private_and_chat_rls.sql"
+      - "supabase/migrations/20260907230000_file_scan_status.sql"
+      - "supabase/migrations/20260908010000_session_guard_and_runtime_lock.sql"
+      - "supabase/migrations/20260908020000_otp_captcha.sql"
+      - "supabase/functions/otp-captcha/index.ts"
+      - "scripts/vps-apply-kong-security.py"
+      - "scripts/vps-apply-runtime-hardening.py"
+      - "supabase/docker-compose.auth-hardening.yml"
+      - "supabase/docker-compose.runtime-hardening.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  apply:
+    name: Apply security SQL and Kong plugins
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 25
+    steps:
+      - name: Make workspace writable
+        run: |
+          set -euo pipefail
+          ws="/opt/actions-runner/_work/${GITHUB_REPOSITORY#*/}"
+          if [ -d "$ws" ]; then
+            docker run --rm -v "$ws":/ws alpine:3.20 \
+              chown -R "$(id -u):$(id -g)" /ws
+          fi
+      - name: Checkout
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - name: Apply SQL
+        run: |
+          set -euo pipefail
+          for f in \
+            supabase/migrations/20260907180000_rls_privilege_lock.sql \
+            supabase/migrations/20260907190000_storage_mime_lock.sql \
+            supabase/migrations/20260907200000_activity_log_sanitizer.sql \
+            supabase/migrations/20260907210000_storage_private_and_chat_rls.sql \
+            supabase/migrations/20260907230000_file_scan_status.sql \
+            supabase/migrations/20260908010000_session_guard_and_runtime_lock.sql \
+            supabase/migrations/20260908020000_otp_captcha.sql
+          do
+            test -f "$f"
+            base="$(basename "$f")"
+            docker cp "$f" "supabase-db:/tmp/$base"
+            docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -f "/tmp/$base"
+          done
+          docker exec supabase-db psql -U supabase_admin -d postgres -v ON_ERROR_STOP=1 -c "
+            select id, public from storage.buckets
+            where id in ('project-files','chat-attachments','avatars')
+            order by 1;
+          "
+      - name: Copy otp-captcha function
+        run: |
+          set -euo pipefail
+          docker run --rm \
+            -v "$PWD/supabase/functions/otp-captcha":/src:ro \
+            -v /root/supabase/docker/volumes/functions:/dest \
+            alpine:3.20 \
+            sh -c 'mkdir -p /dest/otp-captcha && cp /src/index.ts /dest/otp-captcha/index.ts'
+          docker ps --format '{{.Names}}' | grep -Ei 'edge-functions|^functions$|supabase-functions' | while read -r name; do
+            docker restart "$name" || true
+          done
+      - name: Persist GoTrue and Realtime overlays
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-apply-runtime-hardening.py
+          docker exec supabase-auth printenv | grep -E 'GOTRUE_RATE_LIMIT_|GOTRUE_JWT_EXP|GOTRUE_MAILER_OTP' || true
+      - name: Mail DNS SPF/DKIM/DMARC
+        run: |
+          set -euo pipefail
+          chmod +x scripts/check-mail-dns.sh || true
+          bash scripts/check-mail-dns.sh vizium-space.ru || true
+      - name: Caddy security headers
+        run: |
+          set -euo pipefail
+          python3 scripts/vps-apply-kong-security.py

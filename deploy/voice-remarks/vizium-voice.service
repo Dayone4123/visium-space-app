@@ -1,0 +1,25 @@
+[Unit]
+Description=VIZIUM local voice remark transcription
+After=network.target
+
+[Service]
+Type=oneshot
+User=vizium-voice
+Group=vizium-voice
+ExecStart=/opt/vizium-voice/venv/bin/python /opt/vizium-voice/worker.py
+Environment=HF_HUB_OFFLINE=1 HF_HUB_DISABLE_TELEMETRY=1 OMP_NUM_THREADS=2 TOKENIZERS_PARALLELISM=false
+TimeoutStartSec=600
+MemoryMax=2300M
+CPUQuota=150%
+Nice=10
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+IPAddressDeny=any
+IPAddressAllow=localhost
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

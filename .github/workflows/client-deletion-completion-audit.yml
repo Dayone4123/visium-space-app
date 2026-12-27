@@ -1,0 +1,41 @@
+name: Client deletion completion audit
+
+# Read-only completion check for the designer-to-client deletion.
+# workflow_dispatch only. No inputs, no writes, no deploy, no Telegram HTTP.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  audit:
+    name: Client deletion completion audit
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 15
+    steps:
+      - name: Reject unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          printf '%s\n' CLIENT_COMPLETION_AUDIT_REF_REJECTED
+          exit 1
+
+      - name: Confirm production concurrency
+        if: github.ref == 'refs/heads/main'
+        run: printf '%s\n' PRODUCTION_CONCURRENCY_SERIALIZED_OK
+
+      - name: Checkout
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Read client deletion completion
+        if: github.ref == 'refs/heads/main'
+        run: bash .github/scripts/client-deletion-completion-audit.sh

@@ -1,0 +1,56 @@
+name: User deletion orphan repair
+
+# Owner dispatch only. discover-dry-run writes an attestation. apply deletes
+# only the attested orphan objects. No free SQL and no other inputs.
+
+on:
+  workflow_dispatch:
+    inputs:
+      phase:
+        description: discover-dry-run or apply
+        required: true
+        type: choice
+        options:
+          - discover-dry-run
+          - apply
+      confirm:
+        description: Exact owner confirmation. Leave empty for discover-dry-run.
+        required: false
+        default: ""
+        type: string
+
+permissions:
+  contents: read
+
+concurrency:
+  group: vizium-production-change
+  cancel-in-progress: false
+
+jobs:
+  repair:
+    name: User deletion orphan repair
+    runs-on: [self-hosted, linux]
+    timeout-minutes: 20
+    steps:
+      - name: Confirm production concurrency
+        run: printf '%s\n' PRODUCTION_CONCURRENCY_SERIALIZED_OK
+
+      - name: Reject unless main
+        if: github.ref != 'refs/heads/main'
+        run: |
+          set -euo pipefail
+          printf '%s\n' ORPHAN_REPAIR_REF_REJECTED
+          exit 1
+
+      - name: Checkout
+        if: github.ref == 'refs/heads/main'
+        uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+
+      - name: Repair
+        if: github.ref == 'refs/heads/main'
+        env:
+          ORPHAN_REPAIR_PHASE: ${{ github.event.inputs.phase }}
+          ORPHAN_REPAIR_CONFIRM: ${{ github.event.inputs.confirm }}
+        run: bash .github/scripts/user-deletion-orphan-repair.sh

@@ -1,0 +1,19 @@
+---
+description: Persistent architecture and audit context for the Vizium service
+alwaysApply: true
+---
+
+# Vizium project context
+
+- Start repository work with `docs/PROJECT_MAP.md`; read the relevant findings in `docs/AUDIT_2026-09-09.md` before changing that subsystem.
+- Use `docs/audit/source-index.json` to locate modules, imports, exports, table references and RPCs. It is an inventory snapshot, not proof that production matches the code.
+- Live frontend code is in the repo root, `components/`, `services/`, `data/`; do not edit the stale `src/` copy.
+- Client users can fill briefs, chat, comment and approve files; they are not universally read-only.
+- Platform roles and organization roles are separate. Check both UI behavior and SQL authorization when changing access.
+- Current legal receipts use `consent_logs` and `consent-logs`; `legal_log` and user `/legal/` folders are historical.
+- `s3Service.ts` uses Supabase Storage. Yandex Object Storage is no longer used.
+- Local development requires explicit Supabase env values. Production access from dev requires `VITE_ALLOW_PRODUCTION_BACKEND=true`.
+- `npm run build` runs `tsc --noEmit` before Vite. The legal fingerprint check normalizes CRLF/LF.
+- Treat audit findings as unverified on the live VPS unless explicitly checked. Do not mark them fixed from documentation alone.
+- Keep project documentation current after material architecture changes. Never copy credentials, session tokens, or personal-data dumps into memory/docs.
+- Preserve user work and avoid broad `git add .` while temporary session/deploy files remain untracked.
