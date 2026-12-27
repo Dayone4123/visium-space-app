@@ -43,7 +43,12 @@ iOS-приложение собирается из того же Capacitor-пр�
    имя интеграции `vizium_app_store_connect`, Issuer ID, Key ID, файл `.p8`.
 3. App settings → Environment variables → создайте группу `vizium_web_env`:
    - `VITE_SUPABASE_URL` = `https://api.vizium-space.ru`
-   - `VITE_SUPABASE_ANON_KEY` = anon key проекта (тот же, что у веб-сборки)
+   - `VITE_SUPABASE_ANON_KEY` = anon key проекта (тот же, что у веб-сборки;
+     значение лежит в локальном `vizium-space-main/.env.local`)
+   Группу нужно именно создать в разделе **Environment variables** и добавить в неё
+   обе переменные — без них `vite.config.ts` падает с
+   `Supabase configuration is missing`, и сборка останавливается на шаге
+   `Build web app`. Обе переменные нужны и для `ios-simulator`, и для `ios-testflight`.
 4. В репозитории уже лежит `codemagic.yaml` с workflow `ios-testflight`:
    `npm ci` → `npm run build` → `npx cap sync ios` → `xcode-project use-profiles` →
    `xcode-project build-ipa` → загрузка в TestFlight.

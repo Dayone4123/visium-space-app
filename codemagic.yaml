@@ -18,6 +18,15 @@ workflows:
       groups:
         - vizium_web_env
     scripts:
+      - name: Check web environment variables
+        script: |
+          if [ -z "${VITE_SUPABASE_URL:-}" ] || [ -z "${VITE_SUPABASE_ANON_KEY:-}" ]; then
+            echo "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY."
+            echo "Create the Codemagic variable group 'vizium_web_env' (App settings -> Environment variables)"
+            echo "and add both variables there; values are in the local .env.local file."
+            exit 1
+          fi
+          echo "Web environment variables are set."
       - name: Install npm dependencies
         script: npm ci --no-audit --no-fund
       - name: Build web app
@@ -52,6 +61,15 @@ workflows:
       groups:
         - vizium_web_env
     scripts:
+      - name: Check web environment variables
+        script: |
+          if [ -z "${VITE_SUPABASE_URL:-}" ] || [ -z "${VITE_SUPABASE_ANON_KEY:-}" ]; then
+            echo "Missing VITE_SUPABASE_URL or VITE_SUPABASE_ANON_KEY."
+            echo "Create the Codemagic variable group 'vizium_web_env' (App settings -> Environment variables)"
+            echo "and add both variables there; values are in the local .env.local file."
+            exit 1
+          fi
+          echo "Web environment variables are set."
       - name: Install npm dependencies
         script: npm ci --no-audit --no-fund
       - name: Build web app
