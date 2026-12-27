@@ -1055,6 +1055,17 @@ html[data-vz-theme] .vz-header .vz-profile-control[class] {
     top:0; padding-top:var(--vz-safe-top); height:calc(60px + var(--vz-safe-top));
   }
 }
+/* iOS (WebKit only): WKWebView reports the real home-indicator inset, so the
+   Android 40px reserve is not needed — it pushed the floating tab bar too high.
+   Use the real inset and a small gap above the indicator. */
+@supports (-webkit-touch-callout: none) {
+  html[data-vz-theme] {
+    --vz-safe-bottom:max(env(safe-area-inset-bottom,0px), 12px);
+  }
+  html[data-vz-theme] .vz-mobile-nav {
+    --vz-nav-safe:calc(6px + var(--vz-safe-bottom));
+  }
+}
 html[data-vz-theme] .modal-panel.vz-profile-modal {
   font-family:var(--vz-ui); background-color:var(--vz-paper); color:var(--vz-ink);
   border-radius:26px; border:1px solid var(--vz-line); box-shadow:0 20px 70px #17140f30;
